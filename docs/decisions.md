@@ -253,8 +253,11 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
 - **VRR: Automatic** (fullscreen windows only). On the desktop it would
   vary the refresh rate for nothing, and LG OLEDs flicker in dark greys when
   it varies.
-- **TV side:** Filmmaker for the PC (desktop, films), Optimiseur de jeu for
-  games (HGIG, VRR & G-Sync). The TV notes:
+- **TV side:** Optimiseur de jeu most of the time (desktop and games: low
+  lag, HGIG, VRR & G-Sync), set to Filmmaker's white and colour (Warm 40,
+  colour 50); Filmmaker by hand for high-quality films such as Blu-ray
+  remuxes (2026-11-28). The TV's network API can read settings but not
+  change them, so there's no automatic switch. The TV notes:
   `modules/mpv/config/tv-settings-LG-C6.md`.
 
 ## Logitech mice (logi-smartshift)

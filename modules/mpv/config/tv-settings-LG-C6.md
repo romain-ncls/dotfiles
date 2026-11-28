@@ -26,8 +26,8 @@ Menu names may differ a little on the TV; they weren't all checked there.
 |---|---|---|
 | HDMI Ultra HD Deep Colour (PC's port) | On | Off, the EDID stops at HDMI 2.0: 4K 30 Hz at most, no VRR |
 | Input icon | PC | Otherwise the TV drops 4:4:4 and small text gets colour fringes |
-| Picture mode, SDR and HDR | Filmmaker | Desktop and films. The TV keeps one per input and per signal type |
-| Picture mode for games | Optimiseur de jeu | Lowest lag, VRR, HGIG |
+| Picture mode, most of the time | Optimiseur de jeu | Desktop and games: lowest lag, VRR, HGIG. At Warm 40 and colour 50 it looks like Filmmaker |
+| Picture mode for high-quality films (Blu-ray remuxes) | Filmmaker | The reference mode, switched to by hand. The TV keeps one mode per input and per signal type |
 | Dynamic tone mapping | Filmmaker: Off (it has no HGIG); Optimiseur de jeu: HGIG; never On | KDE and mpv already map to the TV's peak. On brightened everything on top (it was on at first) |
 | Colour temperature, both modes | Warm 40 | LG's place for D65, the white of sRGB, Rec.709 and Rec.2020: films, games and the desktop. Optimiseur de jeu ships at 0, bluer (2026-11-28) |
 | Colour, both modes | 50 | Optimiseur de jeu ships at 55. The pop comes from KDE's colour intensity instead |
