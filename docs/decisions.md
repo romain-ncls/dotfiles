@@ -226,10 +226,13 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   profile gives KWin the primaries from the TV's Dolby Vision block, and an
   identity MHC2 tag, which makes KWin still send PQ BT.2020 unchanged
   (KWin 6.8: `drm_output.cpp`, `iccprofile.cpp`). In this mode the profile
-  also sets SDR white (300 nits: the C6 holds ~340 full screen) and the
-  peak (1950, from hdrcalibrator);
-  System Settings' SDR brightness and peak override no longer apply, the
-  brightness slider still dims. Colour intensity 80% (the user,
+  also sets the peak (1950, from hdrcalibrator) and SDR white's maximum
+  (500 nits); System Settings' SDR brightness and peak override no longer
+  apply. The brightness slider picks SDR white under the maximum (5 + 495
+  x level): `display.sh` starts it at 80%, about 400 nits. 300 nits (under
+  the ~340 the C6 holds full screen) looked fine only while the TV's
+  dynamic tone mapping was on and brightened everything; with it off for
+  the PC (HGIG), 300 was dim (the user, 2026-11-28). Colour intensity 80% (the user,
   2026-11-27: 50% first, judged on wallpapers, then 80% after an evening
   with mpv and Brave; 100% didn't look wrong either).
 - **What colour intensity reaches.** KWin stretches only what is sRGB with

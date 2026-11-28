@@ -28,7 +28,7 @@ Menu names may differ a little on the TV; they weren't all checked there.
 | Input icon | PC | Otherwise the TV drops 4:4:4 and small text gets colour fringes |
 | Picture mode, SDR and HDR | Filmmaker | Desktop and films. The TV keeps one per input and per signal type |
 | Picture mode for games | Optimiseur de jeu | Lowest lag, VRR, HGIG |
-| Dynamic tone mapping (in Optimiseur de jeu) | HGIG | The TV shows what KDE sends, no second tone mapping |
+| Dynamic tone mapping (Filmmaker and Optimiseur de jeu) | HGIG (Off where a mode lacks it), never On | KDE and mpv already map to the TV's peak. On brightened everything on top (it was on at first) |
 | VRR & G-Sync (Optimiseur de jeu's settings) | On | |
 | Energy Saving Step | Off | On out of the box, it dims the picture |
 
@@ -51,15 +51,16 @@ Menu names may differ a little on the TV; they weren't all checked there.
 | Mode | 3840×2160 at 119.88 Hz | KWin's own config |
 | Scale | 175% (200% looked too big at 77") | `hosts/menadion/display.sh` |
 | HDR, wide colour gamut | On | `display.sh` |
-| HDR colour profile | `~/.local/share/icc/lg-c6-sdr300-peak1950.icc` (ICC) | `display.sh`, made by `hosts/menadion/hdr-icc/` |
-| SDR white, peak | 300 nits, 1950 nits | in the profile |
+| HDR colour profile | `~/.local/share/icc/lg-c6-sdr500-peak1950.icc` (ICC) | `display.sh`, made by `hosts/menadion/hdr-icc/` |
+| SDR white, peak | up to 500 nits (brightness slider, 80% ≈ 400), 1950 nits | in the profile; slider level in `display.sh` |
 | SDR colour intensity | 80% | `display.sh` |
 | VRR | Automatic (fullscreen only) | `display.sh` |
 
 - **Peak 1950 nits** is what KDE's `hdrcalibrator` found in Filmmaker.
-- **SDR white 300 nits**, under what the TV holds full screen (~340), so
-  big white windows don't get dimmed by the TV. It was 400 the first
-  evening. Change it in the profile (`-sdr`), not in System Settings.
+- **SDR white:** the profile's maximum is 500 nits, and the brightness
+  slider picks the level (5 + 495 × level; 80% ≈ 400). Above ~340 nits big
+  white windows get dimmed by the TV (all it holds full screen). 300 nits
+  looked fine only while dynamic tone mapping was on; with HGIG it was dim.
 - **Colour intensity** reaches apps that leave colour to KDE: the desktop,
   wallpapers, most apps, SDR video in mpv, and Brave, whose own colour
   management menadion turns off (HDR video in the browser plays as SDR).
@@ -79,5 +80,5 @@ Menu names may differ a little on the TV; they weren't all checked there.
 - **Subtitles:** 15% smaller on this screen (`tv-sub-size` profile,
   `sub-scale=0.85`): mpv sizes them by the video's height, so they grew
   with the TV. In HDR, text subtitles follow the desktop's SDR white
-  (`sub-hdr-peak=auto`, 300 nits) and image subtitles (PGS) use 203 nits
+  (`sub-hdr-peak=auto`) and image subtitles (PGS) use 203 nits
   (`image-subs-hdr-peak=sdr`) instead of mpv's 1000, which glared.

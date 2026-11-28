@@ -10,12 +10,13 @@
 // sRGB primaries, so KWin's own (EDID) profile leaves SDR colour intensity
 // with nothing to stretch toward. The primaries are the ones the TV gives in
 // its Dolby Vision block (edid-decode: "Unique Rx, Ry" ...), the peak is
-// hdrcalibrator's, and the SDR white is 300 nits (docs/decisions.md):
+// hdrcalibrator's, and the SDR white's maximum is 500 nits: the brightness
+// slider picks the level under it (docs/decisions.md):
 //
 //	go run . -red 0.6875,0.30859375 -green 0.24609375,0.7109375 \
-//		-blue 0.1484375,0.046875 -sdr 300 -peak 1950 \
+//		-blue 0.1484375,0.046875 -sdr 500 -peak 1950 \
 //		-name "LG C6 (HDR, native primaries)" \
-//		-o ../home/.local/share/icc/lg-c6-sdr300-peak1950.icc
+//		-o ../home/.local/share/icc/lg-c6-sdr500-peak1950.icc
 //
 // The file's name carries its values: KWin reads a profile when its path
 // changes, not when the file does (display.sh sets the path).
