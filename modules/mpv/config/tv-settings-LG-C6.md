@@ -28,10 +28,21 @@ Menu names may differ a little on the TV; they weren't all checked there.
 | Input icon | PC | Otherwise the TV drops 4:4:4 and small text gets colour fringes |
 | Picture mode, SDR and HDR | Filmmaker | Desktop and films. The TV keeps one per input and per signal type |
 | Picture mode for games | Optimiseur de jeu | Lowest lag, VRR, HGIG |
-| Dynamic tone mapping (Filmmaker and Optimiseur de jeu) | HGIG (Off where a mode lacks it), never On | KDE and mpv already map to the TV's peak. On brightened everything on top (it was on at first) |
+| Dynamic tone mapping | Filmmaker: Off (it has no HGIG); Optimiseur de jeu: HGIG; never On | KDE and mpv already map to the TV's peak. On brightened everything on top (it was on at first) |
+| Colour temperature, both modes | Warm 40 | LG's place for D65, the white of sRGB, Rec.709 and Rec.2020: films, games and the desktop. Optimiseur de jeu ships at 0, bluer (2026-11-28) |
+| Colour, both modes | 50 | Optimiseur de jeu ships at 55. The pop comes from KDE's colour intensity instead |
 | VRR & G-Sync (Optimiseur de jeu's settings) | On | |
 | Energy Saving Step | Off | On out of the box, it dims the picture |
 
+- **The two modes now differ only in what Optimiseur de jeu is for** (low
+  lag, VRR, HGIG) and Real Cinema (24p cadence, on in Filmmaker): read over
+  the network, 2026-11-28. Same OLED brightness 100, contrast 100,
+  brightness 50, sharpness 10, gamma, gamut and peak brightness.
+- **Reading the TV's settings over the network works** (bscpylgtv, with
+  an unsigned pairing manifest: LG rejects the library's signed one), for
+  the current input and mode. **Writing is refused** ("401 insufficient
+  permissions"), picture mode included. The pairing key is in
+  `~/.local/state/lgtv/` (a credential, not in this repo).
 - **The picture mode switched to Optimiseur de jeu on its own** once, when
   the PC first sent 4K 120 Hz HDR. Probably Instant Game Response (ALLM):
   it switches when it thinks a game runs. KWin tells the TV what the
