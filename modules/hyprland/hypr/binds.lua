@@ -330,15 +330,27 @@ bind(mod .. " + CTRL + mouse_down", function() zoom(1 / 1.2) end)
 bind(mod .. " + agrave", function() zoom(nil) end)
 bind(mod .. " + SHIFT + agrave", function() zoom(nil) end)
 
--- To the screen on that side straight away, Plasma's Meta+Shift+arrows
--- (Meta+Alt+Q and D: along the tape first, above): by where the screens
--- are, as beside() finds them, not Hyprland's +1 and -1, which follow the
--- order the screens were plugged in. None past the last one.
+-- To the next screen on that side straight away, Plasma's Meta+Shift+arrows
+-- (Meta+Alt+Q and D: along the tape first, above), and round from the last
+-- one to the other end: by where the screens are, left to right, not
+-- Hyprland's +1 and -1, which follow the order they were plugged in.
 local function across(side)
     local w = hl.get_active_window()
-    local m = w and beside(w.monitor, side)
-    if m then
-        hl.dispatch(hl.dsp.window.move({ monitor = m.name }))
+    if not w then
+        return
+    end
+    local ms = hl.get_monitors()
+    table.sort(ms, function(a, b)
+        return a.x < b.x or (a.x == b.x and a.y < b.y)
+    end)
+    for i, m in ipairs(ms) do
+        if m.x == w.monitor.x and m.y == w.monitor.y then
+            local to = ms[(i - 1 + (side == "right" and 1 or -1)) % #ms + 1]
+            if to ~= m then
+                hl.dispatch(hl.dsp.window.move({ monitor = to.name }))
+            end
+            return
+        end
     end
 end
 bind(mod .. " + SHIFT + right", function() across("right") end)
