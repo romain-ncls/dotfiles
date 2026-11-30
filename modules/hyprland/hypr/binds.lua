@@ -330,10 +330,19 @@ bind(mod .. " + CTRL + mouse_down", function() zoom(1 / 1.2) end)
 bind(mod .. " + agrave", function() zoom(nil) end)
 bind(mod .. " + SHIFT + agrave", function() zoom(nil) end)
 
--- To the other screens straight away, Plasma's Meta+Shift+arrows (Meta+Alt+Q
--- and D: along the tape first, above).
-bind(mod .. " + SHIFT + right", hl.dsp.window.move({ monitor = "+1" }))
-bind(mod .. " + SHIFT + left", hl.dsp.window.move({ monitor = "-1" }))
+-- To the screen on that side straight away, Plasma's Meta+Shift+arrows
+-- (Meta+Alt+Q and D: along the tape first, above): by where the screens
+-- are, as beside() finds them, not Hyprland's +1 and -1, which follow the
+-- order the screens were plugged in. None past the last one.
+local function across(side)
+    local w = hl.get_active_window()
+    local m = w and beside(w.monitor, side)
+    if m then
+        hl.dispatch(hl.dsp.window.move({ monitor = m.name }))
+    end
+end
+bind(mod .. " + SHIFT + right", function() across("right") end)
+bind(mod .. " + SHIFT + left", function() across("left") end)
 
 bind("ALT + F4", hl.dsp.window.close())
 bind("CTRL + ALT + Escape", hl.dsp.exec_cmd("hyprctl kill")) -- click the window to kill

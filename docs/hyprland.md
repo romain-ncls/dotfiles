@@ -510,7 +510,9 @@ migrations and update channels (lodestar does that), their titlebar plugin.
   and restore); Meta+Left/Right: half the screen on that side (KDE's quick
   tile), a docked window staying docked, the tape scrolled to put it there.
   Meta+Alt+Q/D move the window along the tape, and past its end onto the
-  next screen; Meta+Shift+Left/Right straight to the other screen (KDE's).
+  next screen; Meta+Shift+Left/Right straight to the screen on that side
+  (KDE's keys; by the screens' places, not Hyprland's `+1`/`-1`, which
+  follow the order they were plugged in).
   The window stays put as the view follows it, and the neighbour is seen
   passing over it to its other side (hyprslide, above).
   Meta+Down, KDE's minimize, hides the window in a special workspace
