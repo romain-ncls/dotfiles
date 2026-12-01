@@ -53,7 +53,13 @@ rejects (`bezier` or `spring`).
   two side by side fill a screen; `colresize +conf` cycles
   1/3, 1/2, 2/3, full; `consume`/`expel` stack windows in a column; a floating
   toggle puts it over the other windows. Touchpad swipes scroll the tape.
-  Floating is for dialogs, picture-in-picture and pinned windows only.
+  Floating is for dialogs, picture-in-picture, pinned windows and the
+  windows Brave's extensions open (Bitwarden's popout), centred at the size
+  they ask for: their class is the extension's id (`brave-<id>-Default`),
+  as a web app's is, so web apps get `tile` from a later rule (Teams). A
+  website's popup (a sign-in) has nothing a rule can see apart from Brave's
+  other windows (class, title, nothing else Hyprland reports; only the
+  decoration mode and minimum size it asks for differ): it tiles.
   Plan B if the tape doesn't stick: everything floating, maximize as a
   window state, quick tile by binds (KDE's model); or monocle.
 - **The middle screen: a workspace of its own, a scratchpad over it.** No

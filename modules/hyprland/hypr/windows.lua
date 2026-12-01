@@ -19,13 +19,27 @@ hl.config({
 
 hl.window_rule({ name = "terminal-half", match = { class = [[^com\.mitchellh\.ghostty$]] }, scrolling_width = 0.5 })
 
+-- The windows Brave's extensions open (Bitwarden's popout, its passkey and
+-- unlock prompts) float, centred, at the size they ask for. Their class is
+-- the extension's id, crx_<id> under XWayland, brave-<id>-Default under
+-- Wayland (a rule's regex matches the whole class), as a web app's is its
+-- own: those tile (Teams, below; the later rule wins). A website's popup (a
+-- sign-in) can't be told from Brave's other windows: it tiles.
+hl.window_rule({
+    name = "extension-popups",
+    match = { class = "^(crx_|brave-)[a-p]{32}(-.*)?$" },
+    float = true,
+    center = true,
+})
+
 -- The middle screen's workspace: Discord, and Teams (Brave's web app, two
--- installs of it; crx_ under XWayland, brave- under Wayland).
+-- installs of it), tiled.
 hl.window_rule({ name = "comms-discord", match = { class = "^discord$" }, workspace = "name:comms silent" })
 hl.window_rule({
     name = "comms-teams",
-    match = { class = "^(crx_|brave-)(ompifgpmddkgmclendfeacglnodjjndh|cifhbcnohmdccbgoicgdjpfamggdegmo)" },
+    match = { class = "^(crx_|brave-)(ompifgpmddkgmclendfeacglnodjjndh|cifhbcnohmdccbgoicgdjpfamggdegmo)(-.*)?$" },
     workspace = "name:comms silent",
+    tile = true,
 })
 
 -- Spotify's scratchpad: grid.lua (Spotify names its window too late for a
