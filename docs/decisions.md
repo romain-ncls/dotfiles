@@ -289,6 +289,21 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
 - **New hidraw nodes are watched with inotify on `/dev`**: switching the mouse
   back to this PC recreates its node, and polling made the profile arrive late.
 
+## Bluetooth (work laptop)
+
+- **The controller is never autosuspended** (`btusb enable_autosuspend=0`,
+  modules/laptop). The MX Anywhere 3S sometimes didn't reconnect until
+  Bluetooth was turned off and on: after a boot, and after a lunch break with
+  nothing connected (2026-11-30), when the K17 Pro (classic Bluetooth)
+  reconnected but the mouse (LE) didn't. Nothing was logged; after the power
+  cycle the mouse was back within a second, so the controller had stopped
+  looking for it. Arch's kernel suspends btusb after 2 s idle
+  (`CONFIG_BT_HCIBTUSB_AUTOSUSPEND`), the usual suspect with Intel
+  controllers (an AX211 here). Upstream reports of this mouse (BlueZ #871)
+  have no diagnosis. If it comes back: LL privacy next (the controller
+  resolving LE addresses, on by default; a resolving-list command timed out
+  once, 2026-12-01), with a btmon capture taken before the power cycle.
+
 ## mpv
 
 - **One config for Windows and Linux**, at `modules/mpv/config/` in the repo.
