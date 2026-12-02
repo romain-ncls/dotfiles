@@ -224,10 +224,11 @@ end
 bind(mod .. " + down", hide)
 bind(mod .. " + SHIFT + down", hl.dsp.workspace.toggle_special("hidden"))
 
--- Meta+Alt+Q and D (left and right on AZERTY's home row): the window one
--- place along the tape (its column swapped with the next one), and from
--- either end onto the screen on that side, at the end it comes in by. A
--- floating window, or one alone on its desktop, goes at once.
+-- Meta+Alt+Q and D (left and right on AZERTY's home row), or Meta+Alt+Left
+-- and Right: the window one place along the tape (its column swapped with
+-- the next one), and from either end onto the screen on that side, at the
+-- end it comes in by. A floating window, or one alone on its desktop, goes
+-- at once.
 --
 -- The view follows the window: a column as wide as the screen stays put on
 -- it, and the one it swaps with passes to its other side, under it, as
@@ -293,8 +294,11 @@ local function along(side)
         end
     end
 end
-bind(mod .. " + ALT + q", function() along("left") end)
-bind(mod .. " + ALT + d", function() along("right") end)
+for side, keys in pairs({ left = { "q", "left" }, right = { "d", "right" } }) do
+    for _, key in ipairs(keys) do
+        bind(mod .. " + ALT + " .. key, function() along(side) end)
+    end
+end
 
 -- On every desktop (Plasma's Meta+Ctrl+Shift+PgUp): only a floating window
 -- can be, so it floats first.
