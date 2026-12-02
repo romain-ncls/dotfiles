@@ -2,13 +2,13 @@
 // item that only has a menu) opens its menu, the middle click is the item's
 // other action, scrolling goes to the item.
 //
-// The apps' own icons are in their colors, beside the bar's line icons
-// (nalthis's, Lucide's): each shows as a line icon in the text's color
-// instead: for the apps we know, one of nalthis's (KDE Connect's phone,
-// Spotify's note: drawn as the bar's) or ours (icons/: Lucide's), else
-// its own monochrome one (its theme's "-symbolic"), else its picture as a
-// silhouette (Discord's, whose shape says muted or deafened).
-// One that asks for attention is in the accent's color.
+// A line icon shows in the text's color, as the bar's (nalthis's,
+// Lucide's): for the apps we know, one of nalthis's (KDE Connect's phone,
+// Spotify's note: drawn as the bar's) or ours (icons/: Lucide's), else the
+// app's own monochrome one (its theme's "-symbolic"); one that asks for
+// attention is in the accent's color. Any other is the app's picture, in
+// its colors: they say something (Discord's red slash, muted; fabrial's
+// fork, grey, blue or amber by what it does), which a silhouette lost.
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -31,7 +31,8 @@ Row {
             "Easy Effects": "sliders-vertical"
         })
 
-    function glyph(item) {
+    // the line icon to draw in the text's color, "" for none
+    function line(item) {
         const named = themed[item.id]
         if (named)
             return Quickshell.iconPath(named)
@@ -40,13 +41,10 @@ Row {
             return Qt.resolvedUrl(`icons/${mine}.svg`)
         // image://icon/NAME, maybe ?path=… after it
         const icon = String(item.icon)
-        if (icon.startsWith("image://icon/")) {
-            const name = icon.slice(13).split("?")[0]
-            const symbolic = name.endsWith("-symbolic") ? name : Quickshell.iconPath(name + "-symbolic", true)
-            if (symbolic !== "")
-                return name.endsWith("-symbolic") ? icon : symbolic
-        }
-        return icon
+        if (!icon.startsWith("image://icon/"))
+            return ""
+        const name = icon.slice(13).split("?")[0]
+        return name.endsWith("-symbolic") ? icon : Quickshell.iconPath(name + "-symbolic", true)
     }
 
     Repeater {
@@ -56,6 +54,7 @@ Row {
             id: button
 
             required property var modelData
+            readonly property string line: tray.line(modelData)
 
             bar: tray.window
             implicitWidth: Theme.icon + 14
@@ -78,14 +77,15 @@ Row {
 
                 anchors.centerIn: parent
                 implicitSize: Theme.icon
-                source: tray.glyph(button.modelData)
-                visible: false
+                source: button.line || button.modelData.icon
+                visible: button.line === ""
             }
 
-            // the silhouette: white, then the color
+            // a line icon: white, then the color
             MultiEffect {
                 anchors.fill: raw
                 source: raw
+                visible: button.line !== ""
                 brightness: 1
                 colorization: 1
                 colorizationColor: button.modelData.status === Status.NeedsAttention ? Theme.accent : Theme.text

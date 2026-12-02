@@ -244,7 +244,10 @@ rejects (`bezier` or `spring`).
     on whole pixels, GNOME's top bar's size): asked at 18, the 16 px
     drawing was blown up, thick and blurred ("a bit too bold"); the 22 px
     ones (a 20 px drawing, Plasma's panel's) were big beside the text;
-    the tray's known apps in nalthis's too; Claude's, its own mark;
+    the tray's known apps in nalthis's too, and an app's own line icon
+    (its "-symbolic") in the text's color; any other tray icon is the
+    app's picture, in its colors, which say something (Discord's red
+    slash, fabrial's state); Claude's, its own mark;
   - one glass, the base, at 83 % where it's glanced at (the bar, the OSD)
     and 90 % where it's read (the rest); states as the text's color over
     it, 8 % under the pointer, 12 % open or picked, 16 % pressed; a
@@ -969,3 +972,11 @@ later (yazi, btop, lazygit…).
       A, B and C as stripes (data.education.gouv.fr's open data, asked
       when shown, kept a week in the shell's cache), the line under the
       pointer spelled out.
+- [x] The tray's pictures in their colors (2 Dec 2026). Since 13 Nov each
+      app's picture showed as a silhouette in the text's color, and the
+      ones whose colors carry the news became unreadable: Discord's muted
+      mic lost its red slash into the mic, fabrial's tuning fork (grey,
+      blue, light blue, an amber dot, by what it does) became a white
+      blob. Only line icons are tinted now (ours, nalthis's, an app's
+      "-symbolic"); the rest show as the app draws them. Tried headless
+      with fake tray items serving Discord's and fabrial's real pictures.
