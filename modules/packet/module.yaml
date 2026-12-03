@@ -1,4 +1,9 @@
 # Quick Share with Android phones (Packet). It finds them over mDNS.
+#
+# Not started at login (no "Start on login" in its settings): open it to
+# receive. While it runs, it keeps Bluetooth scanning for phones nearby,
+# and the MX Anywhere 3S then lost its link and didn't reconnect
+# (docs/decisions.md, Bluetooth).
 packages:
   - packet
 

@@ -291,18 +291,32 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
 
 ## Bluetooth (work laptop)
 
+- **Packet isn't started at login** (modules/packet): open it to receive.
+  The MX Anywhere 3S sometimes lost its link, or didn't reconnect after a
+  boot, until Bluetooth was turned off and on; the K17 Pro (classic
+  Bluetooth) reconnected, the mouse (LE) didn't, and nothing was logged.
+  Packet's listener (rqs_lib's BleListener) keeps BlueZ discovering from
+  login, to notice a phone nearby sharing while Packet is hidden (it's
+  always visible here). 23 of the 24 power cycles from 24 Oct to 3 Dec
+  2026 came while it ran (the other on the day of the install): 17 to
+  22 s after it started at login, and a second one in a day only after
+  Packet had started it again (a restart, or Bluetooth off and on). A
+  power cycle ends the discovery without Packet noticing, and the mouse
+  then held for the rest of the day. While discovery runs, the kernel's
+  background scan that reconnects bonded LE devices is off, and the mouse
+  has to be found by the discovery's own scan. Without BlueZ
+  (`DBUS_SYSTEM_BUS_ADDRESS` pointing nowhere) Packet receives over Wi-Fi,
+  but its watch on Bluetooth's power panics: not kept.
 - **The controller is never autosuspended** (`btusb enable_autosuspend=0`,
-  modules/laptop). The MX Anywhere 3S sometimes didn't reconnect until
-  Bluetooth was turned off and on: after a boot, and after a lunch break with
-  nothing connected (2026-11-30), when the K17 Pro (classic Bluetooth)
-  reconnected but the mouse (LE) didn't. Nothing was logged; after the power
-  cycle the mouse was back within a second, so the controller had stopped
-  looking for it. Arch's kernel suspends btusb after 2 s idle
-  (`CONFIG_BT_HCIBTUSB_AUTOSUSPEND`), the usual suspect with Intel
-  controllers (an AX211 here). Upstream reports of this mouse (BlueZ #871)
-  have no diagnosis. If it comes back: LL privacy next (the controller
-  resolving LE addresses, on by default; a resolving-list command timed out
-  once, 2026-12-01), with a btmon capture taken before the power cycle.
+  modules/laptop), the first guess (2026-12-02): Arch's kernel suspends
+  btusb after 2 s idle (`CONFIG_BT_HCIBTUSB_AUTOSUSPEND`), the usual suspect
+  with Intel controllers (an AX211 here). The mouse was lost again with it
+  on (2026-12-03), with Packet running. Upstream reports of this mouse
+  (BlueZ #871) have no diagnosis. If it comes back without Packet: LL
+  privacy next (the controller resolving LE addresses, on by default; a
+  resolving-list command timed out once, 2026-12-01), with a btmon capture
+  taken before the power cycle (`bluetoothctl show` says whether something
+  is discovering).
 
 ## mpv
 
