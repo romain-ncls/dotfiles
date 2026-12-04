@@ -424,9 +424,17 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   `discord-openasar-vencord` copies them into each `app-*` folder at login
   and after a rebuild. A Discord update during a session keeps Vencord (it
   copies itself over) and gets OpenASAR back at the next login.
-- **OpenASAR without `EnableDrDc`**: its "perf" preset turns DrDc on, and with
-  VA-API decode on the Meteor Lake iGPU Discord's GPU process aborts every few
-  minutes. Its self-update is removed too, or it would put DrDc back.
+- **OpenASAR with Discord's own Chromium switches** (its "base" preset, made
+  the default in `pkg/PKGBUILD`), not its "perf" preset. On the Meteor Lake
+  iGPU, perf's DrDc aborts Discord's GPU process every few minutes, and the
+  rest of perf (zero-copy, GPU rasterization, hardware overlays,
+  `--ignore-gpu-blocklist`…) left some coworkers' webcams smeared and some
+  screen shares unwatchable for weeks (Nov–Dec 2026). Ruled out first: VA-API
+  decode, OpenH264 (it decodes Main, High and B-frames bit-exact) and NVIDIA
+  packages (`libvdpau`, `linux-firmware-nvidia` are not drivers). Keep
+  "OpenH264" on in Discord's Voice & Video settings: without it Discord has
+  no software H.264 decoder and those streams don't play at all. Its
+  self-update is removed too, or it would bring upstream's default back.
 - **Not Vesktop**: it doesn't run OpenASAR, and the official client is what
   mutectl's plugin was written against.
 - **Discord's playback gets at least 1024 samples (21 ms)**
