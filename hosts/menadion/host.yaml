@@ -27,6 +27,11 @@ modules:
   - sshd
   - lodestar
 
+# Only the Go toolchain from the dev module: the hub (~/git/ai-project-management)
+# is written in Go and developed here too. The rest of dev is the work laptop's.
+packages:
+  - go
+
 vars:
   name: Romain Nicolas
   email: nicolasromain0@gmail.com
