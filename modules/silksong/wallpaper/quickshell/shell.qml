@@ -1,3 +1,4 @@
+//@ pragma Env QS_DISABLE_FILE_WATCHER = 1
 // The Silksong lock screen in Hyprland (README, Lock screen): on every screen the world painted in
 // watercolor over the screen as it was, then the world, and the game's prompt, as on Plasma's
 // lock screen (which paints on dark paper: KWin shows nothing of the screen once locked): the
@@ -8,6 +9,9 @@
 // still locked, which hyprlock takes over. Away from the desk the world is made for, lock-screen
 // gives it a picture instead (SILKSONG_LOCK_PICTURE: Backdrop's), which every screen fades in
 // over the screen as it was, under the same prompt.
+// (The pragma: never reloaded when a file of it changes, as this folder is the repo's: a reload
+// hands the lock over to a new WlSessionLock, which unlocks the session unless it's already
+// locked; `held`, below, should it be reloaded anyway.)
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -102,6 +106,7 @@ ShellRoot {
 
         onUnlocked: {
             shell.unlocking = true;
+            held.locked = false;
             lock.locked = false;
             shell.quitWith(0);
         }
@@ -198,6 +203,7 @@ ShellRoot {
     property bool unlocking: false
     function lockNow() {
         if (kit !== null && !unlocking && !lock.locked) {
+            held.locked = true;
             lock.locked = true;
         }
     }
@@ -210,6 +216,16 @@ ShellRoot {
         onTriggered: shell.capturing = false
     }
 
+    // Should the config be reloaded all the same (Quickshell.reload()): the new WlSessionLock
+    // takes the old one's lock, as ShellRoot pairs the old and new objects by their place, and
+    // keeps it only if it's locked by then. Its value is back first, as it comes right before.
+    PersistentProperties {
+        id: held
+
+        reloadableId: "held"
+        property bool locked: false
+        onReloaded: if (locked) lock.locked = true
+    }
     WlSessionLock {
         id: lock
 
