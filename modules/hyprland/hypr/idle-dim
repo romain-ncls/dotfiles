@@ -1,0 +1,19 @@
+#!/bin/sh
+# hypridle's dim (hypridle.conf): `idle-dim dim` on battery takes the screen to 30% of its
+# brightness, never brighter than it is (a set level was brighter than one the keys had set low,
+# on their scale: binds.lua); `idle-dim undim` puts it back once it's used again, only if it
+# dimmed (brightnessctl's saved level outlives a dim, and would bring back an older one).
+dimmed=${XDG_RUNTIME_DIR:-/tmp}/idle-dimmed
+case $1 in
+dim)
+    grep -qx 0 /sys/class/power_supply/AC/online || exit 0
+    now=$(brightnessctl -m info | cut -d, -f3)
+    [ -n "$now" ] || exit 0
+    brightnessctl -q -s -n2 set $((now * 3 / 10)) && touch "$dimmed"
+    ;;
+undim)
+    [ -e "$dimmed" ] || exit 0
+    rm -f "$dimmed"
+    brightnessctl -q -r
+    ;;
+esac
