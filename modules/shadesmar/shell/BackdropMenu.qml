@@ -14,6 +14,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
+import "Exec.js" as Exec
 
 Scope {
     id: menu
@@ -60,10 +61,9 @@ Scope {
         acting.command = ["backdrop", verb]
         acting.running = true
     }
-    // started through Hyprland, as the launcher does: not the shell's child
+    // started through Hyprland, as the launcher does: not the shell's child (Exec.js)
     function run(args) {
-        const command = args.map(a => "'" + String(a).replace(/'/g, "'\\''") + "'").join(" ")
-        Quickshell.execDetached(["hyprctl", "eval", `hl.exec_cmd([==[${command}]==])`])
+        Quickshell.execDetached(Exec.hyprctl(args.map(Exec.quote).join(" ")))
         close()
     }
 

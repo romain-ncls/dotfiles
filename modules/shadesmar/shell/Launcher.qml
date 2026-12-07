@@ -10,6 +10,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
+import "Exec.js" as Exec
 
 Scope {
     id: launcher
@@ -81,13 +82,9 @@ Scope {
     readonly property int rows: results.length + (query.trim() !== "" ? 1 : 0)
     onQueryChanged: selected = 0
 
-    function quote(arg) {
-        return "'" + arg.replace(/'/g, "'\\''") + "'"
-    }
-
-    // Hyprland runs it (sh -c), from a Lua long string.
+    // Hyprland runs it (sh -c: Exec.js).
     function run(command) {
-        Quickshell.execDetached(["hyprctl", "eval", `hl.exec_cmd([==[${command}]==])`])
+        Quickshell.execDetached(Exec.hyprctl(command))
     }
 
     function launch(i) {
@@ -98,7 +95,7 @@ Scope {
         }
         const entry = results[i]
         const args = entry.command.filter(a => !/^%[fFuUdDnNickvm]$/.test(a))
-        const command = args.map(quote).join(" ")
+        const command = args.map(Exec.quote).join(" ")
         run(entry.runInTerminal ? `ghostty -e ${command}` : command)
         const counts = Object.assign({}, launches.counts)
         counts[entry.id] = (counts[entry.id] ?? 0) + 1

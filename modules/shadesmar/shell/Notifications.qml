@@ -30,6 +30,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Notifications
 import Quickshell.Wayland
+import "Exec.js" as Exec
 
 Scope {
     id: notifications
@@ -361,8 +362,8 @@ Scope {
             focusTarget = window
             focusing.restart()
         } else if (desktop) {
-            const command = desktop.command.filter(a => !/^%[fFuUdDnNickvm]$/.test(a)).map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ")
-            Quickshell.execDetached(["hyprctl", "eval", `hl.exec_cmd([==[${command}]==])`])
+            const command = desktop.command.filter(a => !/^%[fFuUdDnNickvm]$/.test(a)).map(Exec.quote).join(" ")
+            Quickshell.execDetached(Exec.hyprctl(command))
         }
     }
     Timer {
