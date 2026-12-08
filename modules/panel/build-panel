@@ -34,21 +34,19 @@ hash=$( (cat layout.js; echo "clockPoints=$points"; echo "$options"; echo "black
 if [ "$(cat "$state/layout.sha256" 2>/dev/null)" = "$hash" ]; then
     exit 0
 fi
-# It needs Plasma: without a session the hook fails and the next apply runs
-# it again; from another session (Hyprland) it's left to the next apply from
-# Plasma. Not by asking whether org.kde.plasmashell answers: under Hyprland,
-# spanreed holds that name for the OSD.
-if [ -z "${WAYLAND_DISPLAY:-}" ]; then
-    echo "build-panel: run lodestar apply again from Plasma to build the panel" >&2
-    exit 1
-fi
+# It needs Plasma: from SSH, a TTY or another session (Hyprland), it's left
+# to the next apply from Plasma (it runs on every apply; without a display
+# the clock's size isn't known either, and the hash always differs). Not by
+# asking whether org.kde.plasmashell answers: under Hyprland, spanreed holds
+# that name for the OSD.
+in_plasma=false
 case ":${XDG_CURRENT_DESKTOP:-}:" in
-*:KDE:*) ;;
-*)
+*:KDE:*) [ -n "${WAYLAND_DISPLAY:-}" ] && in_plasma=true ;;
+esac
+if ! $in_plasma; then
     echo "build-panel: not in Plasma, the panel is left to an apply from Plasma"
     exit 0
-    ;;
-esac
+fi
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "const clockPoints = $points;
 const blackoutButton = $blackout;
 $options
