@@ -246,9 +246,14 @@ Item {
                     }
                 }
 
+                // The summary is plain text (the spec), and the body's markup
+                // goes only as far as bold, italics and links: an <img>'s
+                // source would be fetched (StyledText loads it), from
+                // whatever a chat message put there, so it shows as text.
                 Text {
                     width: parent.width
                     text: card.entry.summary
+                    textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -261,7 +266,7 @@ Item {
                 Text {
                     visible: text !== ""
                     width: parent.width
-                    text: card.entry.body
+                    text: String(card.entry.body ?? "").replace(/<(?=\s*\/?\s*img)/gi, "&lt;")
                     textFormat: Text.StyledText
                     wrapMode: Text.Wrap
                     maximumLineCount: 5
