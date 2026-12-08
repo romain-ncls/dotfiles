@@ -3,7 +3,9 @@
 -- KWin); at home, an MSI MAG342CQR (34", 3440x1440) on the laptop's left;
 -- elsewhere, the laptop's panel alone. The screens are known by their EDID
 -- description (make, model, serial: the BenQs are the same model), not by
--- port, which the dock renumbers. What each screen is for is grid.lua's
+-- port, which the dock renumbers. Their serials are in this public repo
+-- knowingly (8 Dec 2026): they're what tells the two BenQs apart, and a
+-- screen's serial says little. What each screen is for is grid.lua's
 -- (home's, not the desk's: the desktops).
 --
 -- Returns the screens' selectors, for grid.lua. The dev rigs have their
