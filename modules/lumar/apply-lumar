@@ -44,8 +44,11 @@ knobs=$(jq -r '"\(.hue) \(.tint) \(.depth) \(.accent)"' "$knobsfile")
 # shellcheck disable=SC2086 # four numbers
 tokens=$(nalthis tokens $knobs)
 
-# The session's own knobs, for the files both sessions read.
-if [ "${XDG_CURRENT_DESKTOP:-}" = Hyprland ]; then
+# The session's own knobs, for the files both sessions read. Run from SSH or
+# a TTY, the session is the graphical one's (the user manager has it), not
+# Plasma's by default: Hyprland's would turn Nalthis until its next login.
+desktop=${XDG_CURRENT_DESKTOP:-$(systemctl --user show-environment 2> /dev/null | sed -n 's/^XDG_CURRENT_DESKTOP=//p')}
+if [ "$desktop" = Hyprland ]; then
 	session=$knobs
 	session_tokens=$tokens
 else
