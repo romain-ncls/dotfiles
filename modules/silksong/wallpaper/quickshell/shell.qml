@@ -131,7 +131,10 @@ ShellRoot {
     // itself onto its lock surface put it on the wrong screen: Quickshell gives a lock surface its
     // screen after making it, and a capture can only be in one place.) The images are let go once
     // every painting has washed away. Without them all within 400 ms, the screens start on the dark
-    // paper.
+    // paper; and at once on it when locking for sleep (lock-screen's SILKSONG_LOCK_SLEEP), as the
+    // machine sleeps as soon as it's locked, and wakes to the brush where it was, the screens as
+    // they were shown where it hasn't been.
+    readonly property bool forSleep: Quickshell.env("SILKSONG_LOCK_SLEEP") === "1"
     property var captureScreens: []
     property bool capturing: true
     onCapturingChanged: {
@@ -158,7 +161,7 @@ ShellRoot {
     Variants {
         id: overlays
 
-        model: shell.capturing && !shell.captured && !lock.locked ? shell.captureScreens : []
+        model: shell.capturing && !shell.forSleep && !shell.captured && !lock.locked ? shell.captureScreens : []
 
         PanelWindow {
             id: overlay
@@ -270,8 +273,13 @@ ShellRoot {
             return;
         }
         captureScreens = Array.from(Quickshell.screens);
-        captureFor.start();
         kit = made;
+        if (forSleep) {
+            console.info("Silksong lock screen: locking for sleep, on the dark paper");
+            lockNow();
+        } else {
+            captureFor.start();
+        }
         if (pictureFile === "") {
             planDay();
         } else {
