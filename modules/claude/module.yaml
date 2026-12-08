@@ -5,11 +5,15 @@ packages:
   - ollama
   - wl-clipboard # wl-paste: pasting a screenshot into Claude Code
 
-# hion (the user's streaming server, LAN/VPN only) is an MCP server too: its
-# bearer token comes from Bitwarden into a 0600 file, and a headersHelper
-# script sends it, so the token never sits in ~/.claude.json.
+# hion (the user's streaming server) and the hub (their projects, ideas and
+# sessions: ~/git/ai-project-management), both LAN/VPN only, are MCP servers
+# too. Each bearer token comes from Bitwarden (the homelab's "homelab
+# secrets.env" note) into a 0600 file, and a headersHelper script sends it,
+# so no token sits in ~/.claude.json.
 files:
   ~/.config/hion/api-token:
+    mode: 0600
+  ~/.config/hub/token:
     mode: 0600
 
 # MCP servers (user scope) live in ~/.claude.json, which Claude Code rewrites

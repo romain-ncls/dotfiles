@@ -13,6 +13,11 @@
       "type": "http",
       "url": "https://hion.romainncls.dev/mcp",
       "headersHelper": "sh ~/.claude/hion-mcp-headers.sh"
+    },
+    "hub": {
+      "type": "http",
+      "url": "https://hub.romainncls.dev/mcp",
+      "headersHelper": "sh ~/.claude/hub-mcp-headers.sh"
     }
   }
 }
