@@ -4,11 +4,12 @@
 // dark paper with its grain, each wash spreading with a soft, ragged edge and a darker wet front,
 // the shafts glazed over it as strong as the hour has them, under its veil as the world is. Then
 // the world under it washes in the same way, light first: the painting goes clear wash by wash.
-// All of it told by two clocks (Painting.qml): the brush's, from the first frame, at which it
-// paints at `speed`, then from `calm` on ever slower towards the end while the world is made; and
-// the end's, once the world is drawn under it, from which the brush goes on to the end at the pace
-// it had then, neither faster nor slower, while the world washes in (`washFor` seconds).
-// Compiled with qsb (see README).
+// All of it told by the brush's clock (Painting.qml), from the first frame: it paints at an even
+// `speed` to the end, the world made meanwhile; once the world is drawn under it and the brush
+// has been everywhere (`washAt` on that clock), the world washes in at the brush's same pace
+// (`washFor` seconds: the whole painting's time at it), in the order it was painted.
+// Bare, it paints with no paper, over what's under it (the screen as it was, on Hyprland's lock
+// screen). Compiled with qsb (see README).
 #version 440
 
 layout(location = 0) in vec2 qt_TexCoord0;
@@ -18,18 +19,20 @@ layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
     float clock;   // seconds since the brush started
-    float speed;   // of the painting's time per second, at first
-    float calm;    // how far it gets at that pace, before slowing
-    float end;     // how far the end is, 0..1 of endFor
-    float endFor;  // the end's seconds
-    float washFor; // of which the world's washing in, from the start
+    float speed;   // of the painting's time per second
+    float washAt;  // when the world starts washing in, on the brush's clock (far off until then)
+    float washFor; // how long it takes: the painting's time at speed
     vec4 veil;      // the hour's light: its colour, and how much of it (a); premultiplied, as
                     // ShaderEffect passes colours
     vec4 light;     // the shafts' colour, and how strong the hour has them (a); premultiplied
+    float bare;     // 1: no paper: where the brush hasn't been, the ground shows (the screen as
+                    // it was, on Hyprland's lock screen: Painting.qml bare)
+    vec4 groundRect; // bare: the part of the ground (the whole screen) this piece covers
 };
 
 layout(binding = 1) uniform sampler2D paint;
 layout(binding = 2) uniform sampler2D timing;
+layout(binding = 3) uniform sampler2D ground;
 
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -55,24 +58,10 @@ float ragged(vec2 px) {
     return n + 0.2 * noise(p);
 }
 
-// How far the painting is after c seconds, before the end: at speed, then slowing towards the end
-// itself, never quite there (as fast at first: its pace has no jump).
-float pace(float c) {
-    float p = speed * c;
-    return p <= calm ? p : 1.0 - (1.0 - calm) * exp(-(p - calm) / (1.0 - calm));
-}
-// And its pace then.
-float paceOf(float c) {
-    float p = speed * c;
-    return p <= calm ? speed : speed * exp(-(p - calm) / (1.0 - calm));
-}
-
 void main() {
-    // The end, t seconds in: the brush going on at the pace it had as it started (the clocks run
-    // together: clock - t then), the world washing in.
-    float t = end * endFor;
-    float progress = min(1.0, pace(clock - t) + paceOf(clock - t) * t);
-    float develop = clamp(t / washFor, 0.0, 1.0);
+    // The brush, at its even pace; and the world washing in.
+    float progress = min(1.0, speed * clock);
+    float develop = clamp((clock - washAt) / washFor, 0.0, 1.0);
     vec4 times = texture(timing, qt_TexCoord0);
     float when = times.r;
     vec3 colour = texture(paint, qt_TexCoord0).rgb * (1.0 - times.g * light.a) + light.rgb * times.g;
@@ -84,10 +73,19 @@ void main() {
     float wet = exp(-(behind * behind) / (0.035 * 0.035)) * step(-0.02, behind);
     float grain = 0.6 * noise(px / 2.0) + 0.4 * noise(px / 5.0);
     vec3 paper = vec3(0.063, 0.058, 0.053) * (1.0 - 0.05 * grain);
-    vec3 c = mix(paper, colour * (1.0 - 0.35 * wet), painted) * (1.0 - veil.a) + veil.rgb;
-    // The world washing in: clear where it has, along a soft, ragged front.
+    vec3 brushed = colour * (1.0 - 0.35 * wet);
+    // Where the brush hasn't been: the dark paper, veiled, or bare, the screen as it was (ground)
+    // as it is, the world washing in only where the brush has been (it never outruns the brush).
+    vec3 c = bare > 0.5
+        ? mix(texture(ground, groundRect.xy + qt_TexCoord0 * groundRect.zw).rgb,
+              brushed * (1.0 - veil.a) + veil.rgb, painted)
+        : mix(paper, brushed, painted) * (1.0 - veil.a) + veil.rgb;
+    // The world washing in: clear where it has, along a soft, ragged front, in the order the
+    // brush went but timed by how much it changes there (blue, from 1/255: tools/derive.py
+    // with_wash), so that it shows evenly; by the brush's own time where it isn't (0).
+    float washWhen = times.b > 0.5 / 255.0 ? (times.b * 255.0 - 1.0) / 254.0 : when;
     const float soft = 0.08;
-    float until = clamp(when + 0.07 * (ragged(px + 170.0) - 0.5), 0.0, 1.0);
+    float until = clamp(washWhen + 0.07 * (ragged(px + 170.0) - 0.5), 0.0, 1.0);
     float clear = smoothstep(0.0, 1.0, clamp((develop - until * (1.0 - soft)) / soft, 0.0, 1.0));
     float a = 1.0 - clear;
     fragColor = vec4(c * a, a) * qt_Opacity;

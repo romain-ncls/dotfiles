@@ -1,7 +1,8 @@
 # Silksong Aquarium
 
-A Plasma wallpaper (desktop or lock screen) showing a Hollow Knight: Silksong world
-spread across all monitors as they physically sit on the desk, with Hornet living in it.
+A Plasma wallpaper (desktop or lock screen), and Hyprland's lock screen, showing a Hollow Knight:
+Silksong world spread across all monitors as they physically sit on the desk, with Hornet living in
+it.
 
 The game's art never enters this repo: the tools read it from your installed copy and
 write everything to `~/.local/share/silksong-wallpaper` (caches in `~/.cache/silksong-wallpaper`).
@@ -61,12 +62,12 @@ settings say when it stands still there (see Runtime).
   drips, low smoke and falling dust, and dust drifting in the shafts. The small life of our
   rooms (`CRITTERS`): the grotto's moss flies behind the rock, dragonflies over the meadow and
   the lake that hold still while Hornet plays her needolin, and Verdania's lilypad flies, which
-  sing along to it and fly to their next perch when she comes close (`life.js crittersAt`). The
+  sing along to it and fly to their next perch when she comes close (`life.mjs crittersAt`). The
   Bell Beast watches her from its station as the game has it (its look detector and interaction
   FSM): it turns to her a moment after she comes within its reach, shakes while she's there,
   greets her when she comes back after a while and sings along to her needolin. Its beastlings
   (`BEASTLING_NODES`, the game's spots) come out of the floor some days to play around it as their
-  FSM has them, and some nights to sleep by it (`life.js planBeast`, `planBeastlings`). Navigation comes
+  FSM has them, and some nights to sleep by it (`life.mjs planBeast`, `planBeastlings`). Navigation comes
   from the same rock, so nothing she stands on is hidden (her bell's floor and walls are rock that
   isn't drawn, laid where the bell's art has them): the ways the game gives her, a drop, a jump or a
   double jump, a ledge caught at the top of a jump and climbed onto, the Drifter's Cloak opened on a
@@ -113,10 +114,10 @@ settings say when it stands still there (see Runtime).
   bezel) with the checklist they are reviewed against.
 - `check_plan.js`: Hornet's day plans against the built world (`node tools/check_plan.js 7`):
   any teleport between moves, and her fastest speed in each kind of move.
-- `check_events.js`: when `life.js` says Hornet and the Bell Beast next change, against what they
+- `check_events.js`: when `life.mjs` says Hornet and the Bell Beast next change, against what they
   show (`node tools/check_events.js [LIFE_JS] [DAYS] [YYYY-MM-DD]`): any change sooner, which a
   screen would draw late.
-- `plan_identity.js`: two versions of `life.js` against each other (`node tools/plan_identity.js
+- `plan_identity.js`: two versions of `life.mjs` against each other (`node tools/plan_identity.js
   REF_LIFE NEW_LIFE [DAYS]`): her plans, the Bell Beast's and the small life's, and what the
   screens ask of them moment by moment, must be identical after a change meant to make them
   cheaper.
@@ -147,6 +148,19 @@ settings say when it stands still there (see Runtime).
   screen's every tick, `--trace-frames` sums up, for the grass, the Bell Beast, the bells, Hornet
   and the small life, how often each changed and any frame skipped, held or drawn late;
   `--profile` the render times of every frame.
+- `lockbench.sh`: Hyprland's lock screen as `lock-screen` runs it (`quickshell/`), in a headless
+  Hyprland (`modules/hyprland/dev/headless.sh`), locked, held and unlocked with a test password a
+  few times over: when the paintings show, the worlds are in, wash in and the paintings are
+  gone, each screen's frames over that time (the longest gap, those over 25 ms), the GUI
+  thread's longest gap between syncs, then held locked CPU, GPU and frames a second, and memory;
+  their medians. `--load N` runs N busy loops meanwhile, `--battery` has the lock think it's on
+  battery (its worlds then still: locked, 1 % of a core, 3 ms a second of the GPU, no frames).
+  On 2026-11-05 (wandersail): the paintings
+  show 0.47 s after it starts, the worlds are in 0.48 s later and wash in at 1.17 s, gone at
+  2.5 s, no frame over 25 ms; locked, 40 % of a core, 28 % of the GPU (280 ms a second), 60 fps.
+  Under 10 busy loops on its 12 threads, the worlds come after the brushes (the pause back) and
+  a few frames are missed, worse as the CPU takes the laptop's power from the GPU; a higher CPU
+  weight for the lock doesn't help.
 
 ## Lock screen
 
@@ -157,10 +171,14 @@ with (a pair of bug eyes at the end of the line shows the password), the invento
 under them, and Sleep and Switch User as menu items. A long password's full stops get smaller,
 then the field grows. Messages are written out as dialogue is, ending on Hornet's needle, and the
 column opens to let them in. While it's up the aquarium behind is darkened and blurred; idle, the
-lock screen shows the aquarium alone, as before. Everything it does is Plasma's own
-(`SilksongLockUi.qml` keeps its authenticator calls, messages, timers and keys), and
-`LockScreen.qml` shows Plasma's own prompt when the art is missing or older than the prompt needs
-(`extract_ui.py` not run, or not since an update) or the Silksong one can't be loaded. It makes
+lock screen shows the aquarium alone, as before. Everything it does is Plasma's own (the
+authenticator calls, messages, timers and keys), and `LockScreen.qml` shows Plasma's own prompt
+when the art is missing or older than the prompt needs (`extract_ui.py` not run, or not since an
+update) or the Silksong one can't be loaded. The prompt itself, `SilksongPrompt.qml`, draws only,
+in QtQuick alone; what it asks of the lock screen goes through a locker its header lists, which
+`SilksongLockUi.qml` makes of Plasma's (kscreenlocker's authenticator, its sessions, Caps Lock,
+the battery, the keyboard layout, the readers) and `quickshell/Locker.qml` of Hyprland's (below).
+It makes
 the prompt only once every screen has drawn its first frame (`prompts.js`), or half a second on
 for a screen that draws none: the first one made compiles it all, a tenth of a second the screens'
 first frames (the world's painting, below) would otherwise wait for. It's made a moment later,
@@ -183,6 +201,54 @@ desktop alone:
   (`plasma-<shell>-appletsrc`).
 
 It applies from the next login (KWin's next start). `lockscreen.sh uninstall` takes both away.
+
+### In Hyprland
+
+`quickshell/` is the same lock screen in Hyprland: a Quickshell config of its own (`qs -c
+silksong-lock`, linked to `~/.config/quickshell/silksong-lock`) that modules/hyprland's
+`lock-screen` runs. It locks the session as it starts (`WlSessionLock`, a surface per screen) and
+quits once unlocked. Each screen (`LockSurface.qml`) does what Plasma's lock screen does with the
+wallpaper and the prompt (`main.qml`'s lock screen half, `LockScreen.qml`): the painting, then the
+world, Hornet's day planned meanwhile, and the prompt once every screen has drawn its first frame.
+The painting starts over the screen as it was, where Plasma's starts on dark paper (KWin shows
+nothing of the screen once locked; chosen among mockups): `shell.qml` captures each screen just
+before locking, from an overlay of its own that shows nothing and lets every click through, and
+copies it at once to an image in memory (the capture and its overlay let go then), which that
+screen's lock surface shows under everything; the painting is bare there (`Painting.qml`'s `bare`,
+the shader's), its unpainted part showing the image, and the images are let go once every painting
+has washed away. (Moving the capture itself onto its lock surface put some on the wrong screen:
+Quickshell gives a lock surface its screen after making it, and a capture can only be in one
+place.) Without every screen's image within 400 ms, the screens start on the dark paper. The brush
+and the world keep the dark paper's pace (Runtime): the world washes in while the brush paints
+its last washes, and where the brush hasn't been yet the painting draws the image itself, opaque
+(`Painting.qml`'s `ground`), rather than leave holes the world would show through. On battery
+the worlds stand still (`shell.qml`'s `onBattery`, UPower's): the moment the lock came at,
+painted and washed in as ever, then still, until it's on the charger again, when they go on from
+the moment it is; running, they take 40 % of a core and a quarter of the GPU for as long as it's
+locked, still 1 % and 3 ms a second (`tools/lockbench.sh --battery`). To see a
+lock's frames, `touch $XDG_RUNTIME_DIR/silksong-lock.trace` before locking: `lock-screen` has the
+next lock log Qt's render loop timing in Quickshell's `log.log`.
+The scene and the prompt are used as they are, by `file:` URL through the links `scene` and
+`prompt` (through Quickshell's own URLs, the types beside them aren't found in a linked folder);
+the wallpaper's settings are Plasma's lock screen's (`main.xml`'s defaults). The screens' sizes are
+KWin's too, read from each output's EDID (its detailed timing's millimetres, 476 by 268) as the lock
+screen starts: Hyprland gives the EDID's whole centimetres (480 by 270), with which the world would be
+laid out a little wider and no screen would find its own view, reading the tiles it shows instead
+(many times the work: the lock screen was slow and jerky). Each screen's painting, its world and the
+painting's end are logged, timed, in Quickshell's `log.log`. `Locker.qml` gives the
+prompt the password through PAM (`/etc/pam.d/silksong-lock`, as KDE's lock screen asks it), Caps
+Lock from Hyprland, the battery from UPower; no Sleep, Switch User or keyboard layout. Without the
+game's art it quits at once (status 2), and should the prompt fail, with the session locked (3):
+`lock-screen` then runs hyprlock, as when it hasn't locked within 5 seconds or ends while locked
+(hyprlock takes the lock over). The dev rigs' outputs have no size in millimetres:
+`SILKSONG_DESK=DP-3:476x268,eDP-1:344x215,HDMI-A-1:476x268` gives them the desk's, names included,
+and with `HYPR_DEV` set, `SILKSONG_LOCK_TEST_PAM` a folder with a test `silksong-lock` PAM config.
+
+The world is made for the office desk, so only there does the lock show it: away from it (home,
+the laptop alone, a projector beside the desk), `lock-screen` gives the lock Backdrop's current
+picture (`SILKSONG_LOCK_PICTURE`), which each screen shows in place of the world and its painting,
+cropped to fill and faded in over the screen as it was (its fade done stands for the painting
+gone), under the same prompt; no day is planned then. Plasma's lock screen is unchanged.
 
 ## Runtime
 
@@ -213,25 +279,49 @@ painting's images are chosen once, for its screen's size: the lock screen first 
 wallpaper out at its own size, 800 by 600. Once every screen of the process shows its painting
 (`painting.js`), and a moment later, the worlds are made under them (`WorldScene.qml`, compiled
 then, loaded by URL, compiled away from the GUI thread and made a little at a time between
-frames, `asynchronous`), and Hornet's day is planned meanwhile (`DayPlanner.qml`, life.js
-`prepareDay`, in slices; the world gives out her clips once it's planned). Nothing holds the GUI
+frames, `asynchronous`), and Hornet's day is planned meanwhile, on a worker thread
+(`DayPlanner.qml`, `planner.mjs` with its own copy of `life.mjs`, `planAhead`; the worlds take
+what it plans, `adoptDay`, and give out her clips then): on the GUI thread, in slices between its
+frames (`prepareDay`, as the desktop still plans it), its 0.6 s took a second, the worlds waiting
+for it. On Hyprland it's planned from the moment the lock screen starts (`quickshell/shell.qml`),
+and the worlds have everything they show about half a second after the paintings show. (`life.mjs`
+is an ECMAScript module for the worker to import it: one copy per QML engine, as a `.pragma
+library` was; the beastlings' plans, worked out as they're needed by functions a message doesn't
+carry, are made where it's taken.) Nothing holds the GUI
 thread for long: Qt Wayland lets a window's render thread draw on its own only once the GUI thread
 has taken the compositor's latest word on its surface (a configure), which the compositor sends
 anew as the lock screen's surfaces appear, so a world made at once (half a second, two thirds of
 it her day) stood every brush still meanwhile, `UniformAnimator` or not. The brush keeps an even
-pace (0.65 of the painting a second, timed by how much of it shows, `world.py`), then from 60%
-on slows down towards the end, however long the world takes (`speed`, `calm`, the shader's
-`pace()`). The world stays hidden under it until it has everything it shows; once its first frame
-is drawn on every screen (its images go to the GPU then, which holds the brush back a moment), the
-brushes go on to the end at the pace they have, never faster, while the worlds wash in through
-the paintings together, in 0.7 s (`washFor`, a second `UniformAnimator`), in the order the washes
-were painted, the lighter first, along soft, ragged fronts: each place goes from painting to world
-in a few frames, where a fade would show both at once everywhere. Time is told by the clock at
-each frame: QML Timers run on the GUI thread's animation clock, which stands still while only the
-render thread animates (a second's Timer then takes 1.6). Measured in the real lock screen
-(KWin, three screens), the paintings show about 0.3 s after it starts, the worlds have everything
-they show about a second later and have washed in 0.7 s after that, and no frame waits more than
-about 70 ms. Before the paintings show, KWin shows black: once the session is locked it shows the
+pace, from its first frame to the end (0.8 of the painting a second, timed by how much of it
+shows, `world.py`; `speed`), 1.14 s. The world is drawn under the painting from the moment it's
+made, the painting opaque, so that its images go to the GPU as they come rather than all in one
+frame (50 to 80 ms, which stopped everything between the brush and the world). Once it has
+everything it shows on every screen and the brushes are 60% through their time (0.68 s), the
+worlds wash in through the paintings together at the brush's pace (`washFor`, the painting's
+whole time at it, 1.25 s, on the brush's own clock: an animator started then, through the GUI
+thread's animation clock, began 0.1 s late), in the order the washes were painted, the lighter
+first, along soft, ragged fronts: each place goes from painting to world in a few frames, where a
+fade would show both at once everywhere. The world comes while the brush paints its last washes,
+for the one to flow into the other: started as the brush ended, even with no frame still between
+them, the brush seemed to stop and the world to start. Behind the brush at its pace, the world
+never comes through where it hasn't painted: by the brush's end, it's at the places the brush
+painted in its first 45%. The wash is timed by how much each place changes
+(`derive.py` `with_wash`, the timing's blue: the world was most like the painting where its
+first, broad washes are, and hardly showed for a quarter of its time), so that it shows evenly;
+a world derived before this washes in by the brush's own timing (run `derive.py` again). Eased (a
+slow start, a slowing down while the world was made, the world washing in at whatever pace the
+brush had by then), the brush didn't feel even, and the world came while it was halfway; washing
+in over a fixed 0.7 s, five times the pace the brush had slowed to, the world and the brush moved
+apart; started once the brush was done, the world seemed to wait.
+Time is told by the clock at each frame: QML Timers run on the GUI thread's animation clock,
+which stands still while only the render thread animates (a second's Timer then takes 1.6).
+Measured in the real lock screen (KWin, three screens, with the 0.7 s wash), the paintings show
+about 0.3 s after it starts, the worlds have everything they show about a second later and have
+washed in 0.7 s after that (at the brush's pace now: 1.25 s, not measured there yet), and no
+frame waits more than about 70 ms. In Hyprland's headless rig (`modules/hyprland/dev`), the world
+has everything it shows 0.5 s after the painting shows, washes in from 0.68 s while the brush
+covers the screen (by 1.14 s), and has washed in 2 s after the painting showed; no frame takes
+over 35 ms. Before the paintings show, KWin shows black: once the session is locked it shows the
 lock screen's windows alone.
 
 Elsewhere (the desktop, where Plasma's splash screen covers the wallpaper meanwhile, or a world
@@ -267,5 +357,5 @@ the taskbar leaves out (KRunner, Yakuake) don't count, nor plasmashell's own (th
 settings), nor any while the desktop is shown: clicking the desktop, or Show Desktop, starts it
 again, a tenth of a second later (focus going from one window to another doesn't). The lock
 screen never stands still. A desktop hidden for 10 minutes (another activity's) lets go of all it
-loaded, and comes back from black; once no screen shows the world, `life.js` lets go of the day's
+loaded, and comes back from black; once no screen shows the world, `life.mjs` lets go of the day's
 plans too.

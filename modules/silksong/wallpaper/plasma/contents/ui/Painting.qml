@@ -2,10 +2,10 @@
  * The world painted in watercolor (tools/world.py build_painting), on screen in the first frame
  * while the world is made behind it (main.qml): locking shows the world being painted on dark
  * paper rather than black. The brush moves on the render thread (UniformAnimator), so it keeps
- * painting while the GUI thread makes the world, slower and slower as it waits; once the world is
- * drawn under it, the brush comes to the end and the world washes in through it, light first,
- * the one following the other. Painted from the day's colours, it's veiled by the hour's light as
- * the world is. Plain QtQuick, like WorldScene.
+ * painting at its even pace while the GUI thread makes the world under it; once the world has
+ * everything it shows and the brush is all but done, the world washes in through it at that same
+ * pace, light first, the one meeting the other. Painted from the day's colours, it's veiled by the
+ * hour's light as the world is. Plain QtQuick, like WorldScene.
  */
 import QtQuick
 import QtQuick.Window
@@ -28,16 +28,21 @@ Item {
     property var dayHours: ["09:30", "10:00", "17:00", "17:30"]
     // The world behind it has everything it shows (WorldScene's revealed).
     property bool revealed: false
+    // No paper, bare: where the brush hasn't been, the ground shows (an image of the screen as it
+    // was, on Hyprland's lock screen: ../../../quickshell/LockSurface.qml), the world only where it
+    // has been.
+    property Item ground: null
+    readonly property bool bare: ground !== null
 
-    // The brush's pace (watercolor.frag pace()), all over the screens at once, in how much of the
-    // painting shows (world.py times it so): even, `speed` of it a second, for most of what the
-    // world takes to have everything it shows (README, Runtime: 1.2 s, twice that on a busy
-    // machine); then, from `calm` on, slower and slower towards the end, gently enough that it's
-    // still painting what shows however long the world takes.
-    readonly property real speed: 0.65
-    readonly property real calm: 0.6
-    // Then how long the world takes to wash in over it.
-    readonly property real washFor: 0.7
+    // The brush's pace, all over the screens at once, in how much of the painting shows (world.py
+    // times it so): `speed` of it a second, even from the first frame to the end, which comes a
+    // little after the world has everything it shows (README, Runtime: about a second). Eased
+    // (a slow start, a slowing down while the world was made), it didn't feel even, and the world
+    // came while the brush was halfway.
+    readonly property real speed: 0.8
+    // Then how long the world takes to wash in over it, once the brush has been everywhere: the
+    // painting's whole time at that same pace, in the order it was painted.
+    readonly property real washFor: 1 / speed
 
     readonly property var painting: sketch.item?.painting ?? null
     readonly property var me: World.layout(screens, gapMm).screens[screenName] ?? null
@@ -52,7 +57,7 @@ Item {
     property bool shown: false
     // Every screen of the process shows its painting (painting.js), or it has waited long enough.
     property bool allShown: false
-    // Then the worlds may be made (main.qml), a moment later (below).
+    // Then the worlds may be made, under the paintings (main.qml), a moment later (below).
     property bool up: false
     // Washed away: the world alone shows.
     property bool gone: false
@@ -73,11 +78,11 @@ Item {
     Component.onCompleted: Paintings.join(root)
     Component.onDestruction: Paintings.leave(root)
 
-    // Black where no piece is, until the world washes in.
+    // Black where no piece is, until the world washes in (bare: what's under it).
     Rectangle {
         anchors.fill: parent
         color: "black"
-        visible: !root.leaving
+        visible: !root.leaving && !root.bare
     }
 
     // What it paints here, each image read at once, at the size it's drawn (they have to be in the
@@ -146,18 +151,22 @@ Item {
                 anchors.fill: parent
                 property variant paint: colours
                 property variant timing: times
+                // (bare or not, the sampler needs a texture: the paint's when there's no ground)
+                property variant ground: root.ground ?? colours
+                property vector4d groundRect: Qt.vector4d(piece.x / root.width, piece.y / root.height,
+                                                          piece.width / root.width, piece.height / root.height)
                 property real clock: 0
                 property real speed: root.speed
-                property real calm: root.calm
-                property real end: 0
-                property real endFor: root.endFor
+                property real washAt: root.washAt
                 property real washFor: root.washFor
                 property color veil: root.veil
                 property color light: root.light
+                property real bare: root.bare ? 1 : 0
                 fragmentShader: Qt.resolvedUrl("shaders/watercolor.frag.qsb")
             }
             // The brush's clock, in seconds: started as it's made, it runs from the first frame,
-            // on the render thread.
+            // on the render thread; the world washes in on it too (washAt), for an animator
+            // started later, through the GUI thread's animation clock, began 0.1 s late.
             UniformAnimator {
                 target: brush
                 uniform: "clock"
@@ -165,16 +174,6 @@ Item {
                 to: 600
                 duration: 600000
                 running: true
-            }
-            // The end's (leaving, below), on the render thread too; then the world alone shows.
-            UniformAnimator {
-                target: brush
-                uniform: "end"
-                from: 0
-                to: 1
-                duration: root.endFor * 1000
-                running: root.leaving
-                onFinished: root.gone = true
             }
         }
     }
@@ -196,7 +195,7 @@ Item {
     property real shownAt: 0
     Connections {
         target: root.Window.window
-        enabled: root.present && !root.leaving
+        enabled: root.present && !root.gone
 
         function onFrameSwapped() {
             if (!root.shown) {
@@ -207,9 +206,11 @@ Item {
             if (!root.allShown && Date.now() - root.shownAt >= 400) {
                 root.allShown = true; // a screen whose painting never showed (switched off) holds no one back
             }
-            if (root.uncover && ++root.framesUncovered >= 2 && !root.framed) {
-                root.framed = true;
-                Paintings.framed();
+            if (!root.due && Date.now() - root.shownAt >= root.dueAt * 1000) {
+                root.due = true;
+            }
+            if (root.leaving && Date.now() - root.shownAt >= (root.washAt + root.washFor) * 1000 + 100) {
+                root.gone = true; // washed away (with a frame to spare)
             }
         }
     }
@@ -230,57 +231,59 @@ Item {
         onTriggered: root.up = true
     }
 
-    // The world behind may show (main.qml) once it has everything it shows, under the painting,
-    // which slows down meanwhile: its images go to the GPU at its first frame, which holds the brush
-    // back a moment. Once that frame is drawn (the next but one) on every screen (painting.js), the
-    // end: the brushes go on to the end at the pace they have, and the worlds wash in through the
-    // paintings together while the last washes still go on, light first as the washes were
-    // painted: each place goes from painting to world in a few frames along a ragged front, rather
-    // than both showing everywhere as a fade would.
-    readonly property bool uncover: revealed
-    property int framesUncovered: 0
+    // The world behind (main.qml: drawn under the painting from the moment it's made, the
+    // painting opaque) may come through once it has everything it shows and the brush is far
+    // enough along (due); once it may on every screen (painting.js), the end: the worlds wash in
+    // through the paintings together at the brush's pace, in the order the washes were painted,
+    // light first, timed by how much changes (watercolor.frag) so that it shows from the start:
+    // each place goes from painting to world in a few frames along a ragged front, rather than
+    // both showing everywhere as a fade would.
+    readonly property bool uncover: revealed && due
+    // Due with the brush 60% through its time, the world then coming while it paints its last
+    // washes, for the one to flow into the other: started as the brush ended, even with nothing
+    // still between them, the brush seemed to stop and the world to start. Behind it at its pace,
+    // the world never comes through where it hasn't painted (bare: the screen as it was): by the
+    // brush's end, it's at the places the brush painted in its first 45%. The world has
+    // everything it shows by then (half a second after the paintings show, its day planned on a
+    // worker thread: DayPlanner.qml); should it not, it comes once it has. Should no frame tell
+    // it, a while after the world is in.
+    property bool due: false
+    readonly property real dueAt: 0.6 / (1.1 * speed) // (the brush's end: 1 / (1.1 * speed), watercolor.frag's behind)
+    Timer {
+        interval: 2000
+        running: root.revealed && !root.due
+        onTriggered: root.due = true
+    }
     property bool framed: false
+    onUncoverChanged: {
+        if (uncover && !framed) {
+            framed = true;
+            Paintings.framed();
+        }
+    }
     property bool leaving: false
-    // The end's timing, in seconds (watercolor.frag): the brush's last (set as it starts, leave()),
-    // and the world washing in meanwhile, from the start: the lighter washes it clears first were
-    // painted first, the brush is on the darkest.
-    property real finishFor: 1
-    readonly property real endFor: Math.max(finishFor, washFor)
-    // How far the painting is after c seconds of the brush's clock, and its pace then
-    // (watercolor.frag pace(), paceOf()).
-    function paceAt(c) {
-        const p = speed * c;
-        return p <= calm ? p : 1 - (1 - calm) * Math.exp(-(p - calm) / (1 - calm));
-    }
-    function paceOf(c) {
-        const p = speed * c;
-        return p <= calm ? speed : speed * Math.exp(-(p - calm) / (1 - calm));
-    }
-    // How long the brush would take to come to the end from now, going on at its pace.
-    function finishNow() {
-        const c = (Date.now() - shownAt) / 1000;
-        return (1 - paceAt(c)) / paceOf(c);
-    }
-    // The end, the brush taking finish seconds to come to it.
-    function leave(finish) {
+    // When the world starts washing in, on the brush's clock (watercolor.frag): from now, the
+    // clock counting from the first frame, as shownAt does. Far off until then.
+    property real washAt: 1e6
+    function leave() {
         if (!leaving) {
-            finishFor = finish;
+            washAt = (Date.now() - shownAt) / 1000;
             leaving = true;
         }
     }
     Timer {
         interval: 500 // should no frame come, or another screen's not
-        running: root.uncover && !root.leaving
+        running: root.uncover && root.due && !root.leaving
         onTriggered: {
-            root.leave(root.finishNow());
+            root.leave();
             Paintings.framed();
         }
     }
-    // Should no piece be there to wash in (none on this screen), gone at once; should the end
-    // never be told, gone a while after.
+    // Should no piece be there to wash in (none on this screen), gone at once; should no frame
+    // tell it (onFrameSwapped), gone a while after.
     onLeavingChanged: if (leaving && pieces.length === 0) gone = true
     Timer {
-        interval: root.endFor * 1000 + 1000
+        interval: root.washFor * 1000 + 1000
         running: root.leaving
         onTriggered: root.gone = true
     }
