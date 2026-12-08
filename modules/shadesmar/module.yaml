@@ -1,0 +1,25 @@
+# shadesmar: the Hyprland session's shell, in Quickshell (QML; plan:
+# docs/hyprland.md). shell/ is linked to ~/.config/quickshell/shadesmar and
+# edited in place: Quickshell reloads it on save. The bar and its popups
+# (clipboard, notifications, network, Bluetooth, sound, battery), the
+# overview, the launcher, notifications, the OSD and the screen recorder
+# (the lock screen is modules/silksong's; hypridle locks on idle and
+# before sleep).
+# pkg/ builds spanreed, its Go helper for D-Bus names (Plasma's OSD
+# service) and agents, asking in cards above the bar: BlueZ's for
+# pairings, NetworkManager's for secrets (a Wi-Fi's password, a VPN's
+# one-time code); and shadesmar-share-picker, screen sharing's picker for
+# Hyprland's portal (SharePicker.qml). All in the Hyprland session only.
+packages:
+  - cliphist # the clipboard's history
+  - wl-screenrec # the screen recorder's (Recorder.qml), encoding on the GPU
+  - qrca # the network popup's QR code button (Network.qml; desktop has it too)
+
+files:
+  ~/.config/quickshell/shadesmar:
+    link: shell
+
+user-services:
+  - shadesmar.service
+  - spanreed.service
+  - clipboard-history.service
