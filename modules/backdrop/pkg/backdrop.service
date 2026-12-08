@@ -2,6 +2,8 @@
 Description=Backdrop wallpapers
 PartOf=graphical-session.target
 After=graphical-session.target
+# In both sessions: it only fills ~/.local/share/backdrop, which Plasma's
+# wallpaper plugin and shadesmar's Wallpaper.qml both show.
 
 [Service]
 ExecStart=/usr/bin/backdrop daemon
