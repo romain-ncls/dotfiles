@@ -1,7 +1,7 @@
 # Hyprland: a second session next to Plasma, chosen at the login screen
 # (plan and decisions: docs/hyprland.md). Its config is Lua, in hypr/,
-# linked to ~/.config/hypr and edited in place (hyprctl reload after a
-# change: Hyprland doesn't watch Lua files; try it on a copy first).
+# linked to ~/.config/hypr and edited in place: Hyprland reloads as soon as
+# a file of it changes, so try a change on a copy first.
 # dev/ runs it nested in a window of the Plasma session, or headless.
 # system/etc/systemd/user/ fits the session into systemd: what it starts,
 # what only it runs.

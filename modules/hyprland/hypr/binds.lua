@@ -413,7 +413,8 @@ bind("XF86AudioPause", hl.dsp.exec_cmd("~/.config/hypr/media-key play-pause"), {
 bind("XF86AudioNext", hl.dsp.exec_cmd("~/.config/hypr/media-key next"), { locked = true })
 bind("XF86AudioPrev", hl.dsp.exec_cmd("~/.config/hypr/media-key previous"), { locked = true })
 
--- Session: Plasma's Lock Session (hypridle runs hyprlock on it), and its
+-- Session: Plasma's Lock Session (hypridle runs lock-screen on it: the
+-- Silksong lock, else hyprlock), and its
 -- "without confirmation" ones.
 bind(mod .. " + l", hl.dsp.exec_cmd("loginctl lock-session"))
 bind("XF86ScreenSaver", hl.dsp.exec_cmd("loginctl lock-session"))

@@ -13,7 +13,7 @@ import (
 
 // HyprlandShortcuts is where the modules' command shortcuts are written as
 // Hyprland binds, for a host with Hyprland: modules/hyprland's config
-// requires it.
+// loads it when it's there.
 const HyprlandShortcuts = "~/.local/share/lodestar/hyprland-shortcuts.lua"
 
 // xkbKeymap gives the keymap of a keyboard layout as text (xkbcli is part

@@ -1,13 +1,13 @@
 #!/bin/sh
-# The session's lock screen (docs/hyprland.md), hypridle's lock_cmd: Meta+L, the idle, the lid,
-# sleep and mutectl's Lock AFK all go through `loginctl lock-session`. The Silksong one
-# (modules/silksong: `qs -c silksong-lock`; away from the office desk, with Backdrop's picture in
-# place of its world), else hyprlock: without its PAM service, if it quits
+# The session's lock screen (docs/hyprland.md), hypridle's lock_cmd: Meta+L, the idle, sleep and
+# mutectl's Lock AFK (the Sleep key) all go through `loginctl lock-session`; the lid does nothing.
+# The Silksong one (modules/silksong: `qs -c silksong-lock`; away from the office desk, with
+# Backdrop's picture in place of its world), else hyprlock: without its PAM service, if it quits
 # (no game's art) or hasn't locked within 2.5 seconds, or should it end while locked (the session
 # stays locked; hyprlock takes the lock over, misc.allow_session_lock_restore). It locks in about
 # 0.6 s; the 2.5 s leave hyprlock time to lock before the machine sleeps, as logind waits 5 s at
 # most for hypridle's lock (InhibitDelayMaxSec). One at a time: a lock asked for while one runs
-# (Meta+L twice, the idle and the lid together) is left to it. While it runs, logind's LockedHint
+# (Meta+L twice, the idle and sleep together) is left to it. While it runs, logind's LockedHint
 # is set, as Plasma's locker does: what tells either desktop is locked (mutectl's lock-afk).
 # Held by this script alone: qs and hyprlock don't get the file, or one left behind would keep
 # every later lock from running.
