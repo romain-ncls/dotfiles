@@ -61,8 +61,10 @@ changed in System Settings since the last apply: `lodestar kde review --list`.
   helps: `feat(lodestar): …`). Commits are SSH-signed.
 - A change that is one commit goes on `main`. Work that may take several
   commits goes on its own branch (`feat/<name>`), and reaches `main`
-  squashed into one commit when the user says it's done. Push right after
-  every commit (no need to ask).
+  squashed into one commit when the user says it's done; a big branch, into
+  a few commits by area, each applying on its own (lodestar's changes
+  first, the host turning the work on last). The branch stays on GitHub
+  for its history. Push right after every commit (no need to ask).
 
 ## Constraints when Claude does the work
 
