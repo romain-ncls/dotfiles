@@ -18,6 +18,7 @@ modules:
   - tools
   - git
   - claude
+  - hub-runner # runs the hub's jobs here (~/git/ai-project-management)
   - docker
   - logi-smartshift
   - nvidia

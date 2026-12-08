@@ -8,6 +8,9 @@ input=$(cat)
 kind=$1
 field() { jq -r "$1 // empty" <<<"$input"; }
 
+# Jobs the hub runs (HUB_JOB set) tell the user through the hub, not here.
+[ -n "$HUB_JOB" ] && exit 0
+
 # Only the main session notifies, not its subagents.
 [ -n "$(field .agent_id)" ] && exit 0
 

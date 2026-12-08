@@ -1,0 +1,16 @@
+# hub-runner: `hub runner`, which runs this PC's jobs from the hub
+# (~/git/ai-project-management, its D17): the user taps Run in the hub, the
+# runner here starts claude -p in the job's repo and reports back. Only
+# the repos the hub allows for this host ever run (the hub's D10).
+#
+# Built from the hub's repo like fabrial: each apply rebuilds it when main
+# has moved. The runner restarts onto a new build by itself, between jobs.
+# It reads the hub token that the claude module renders into
+# ~/.config/hub/token, and HUB_URL from runner.env here.
+pkg:
+  git: git@github.com:romain-ncls/hub.git
+  ref: main
+  path: packaging/arch
+
+user-services:
+  - hub-runner.service

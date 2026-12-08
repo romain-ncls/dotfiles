@@ -30,6 +30,7 @@ modules:
   - mysql-shell
   - git
   - claude
+  - hub-runner # runs the hub's jobs here (~/git/ai-project-management)
   - docker
   - mkcert
   - gpg-ssh
