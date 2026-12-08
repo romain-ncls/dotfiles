@@ -170,6 +170,24 @@ func (p *Plan) hooks(in Input) error {
 
 var commitRE = regexp.MustCompile(`^[0-9a-f]{40}$`)
 
+// BuiltAgainstHash is a local package's hash (source: its source's, one
+// line) with the versions of the packages it's built against
+// (built-against:), "none" for one not installed. The plan's, from the
+// machine as it is, tells whether to build; the build records its own, from
+// the machine once the apply has installed or upgraded them (hyprland in the
+// same apply as hyprslide), or the next plan would build it again.
+func BuiltAgainstHash(source string, deps []string, version func(name string) (string, bool)) string {
+	hash := source
+	for _, dep := range deps {
+		v, ok := version(dep)
+		if !ok {
+			v = "none"
+		}
+		hash += "\n" + dep + "=" + v
+	}
+	return hash
+}
+
 // localPackages plans the builds of the local packages.
 func (p *Plan) localPackages(in Input, installed map[string]machine.Package) error {
 	for _, lp := range in.Config.LocalPackages {
@@ -208,14 +226,11 @@ func (p *Plan) localPackages(in Input, installed map[string]machine.Package) err
 		}
 		// The versions it was built against, so that a new one rebuilds it.
 		source := hash
-		for _, dep := range lp.BuiltAgainst {
-			version := "none"
-			if pk, ok := installed[dep]; ok {
-				version = pk.Version
-			}
-			hash += "\n" + dep + "=" + version
-		}
-		a.Hash = hash
+		hash = BuiltAgainstHash(source, lp.BuiltAgainst, func(name string) (string, bool) {
+			pk, ok := installed[name]
+			return pk.Version, ok
+		})
+		a.Hash, a.BuiltAgainst = hash, lp.BuiltAgainst
 
 		missing := len(names) == 0
 		rebuild := false

@@ -49,3 +49,40 @@ func TestPlanBuiltAgainst(t *testing.T) {
 		t.Errorf("a new Hyprland didn't rebuild it: %v", summary(p))
 	}
 }
+
+// A plugin and the Hyprland it's built against, installed by the same apply:
+// the build records the Hyprland it found, not the plan's "none", and the
+// next plan has nothing to build.
+func TestPlanBuiltAgainstSameApply(t *testing.T) {
+	c, root, m := setup(t, map[string]string{
+		"hosts/box/host.yaml":         "modules:\n  - plugin\nuser:\n  name: romain\n",
+		"modules/plugin/module.yaml":  "pkg:\n  built-against:\n    - hyprland\n",
+		"modules/plugin/pkg/PKGBUILD": "pkgname=myplugin\npkgver=1\n",
+	})
+	var build *Action
+	for _, a := range compute(t, c, root, m, nil, nil).Actions {
+		if a.Op == OpBuild {
+			build = a
+		}
+	}
+	if build == nil || !strings.HasSuffix(build.Hash, "\nhyprland=none") || !slices.Equal(build.BuiltAgainst, []string{"hyprland"}) {
+		t.Fatalf("the build = %+v", build)
+	}
+
+	// The apply: hyprland installed, then the plugin built (apply's build).
+	m.Installed["hyprland"] = machine.Package{Name: "hyprland", Version: "0.57.0-1"}
+	m.Installed["myplugin"] = machine.Package{Name: "myplugin"}
+	source, _, _ := strings.Cut(build.Hash, "\n")
+	recorded := BuiltAgainstHash(source, build.BuiltAgainst, func(name string) (string, bool) {
+		pk, ok := m.Installed[name]
+		return pk.Version, ok
+	})
+	home := state.New()
+	home.Packages = map[string]state.Built{"plugin": {Hash: recorded, Names: []string{"myplugin"}}}
+
+	for _, a := range compute(t, c, root, m, nil, home).Actions {
+		if a.Op == OpBuild {
+			t.Errorf("built again after the apply: %s", a.Why)
+		}
+	}
+}

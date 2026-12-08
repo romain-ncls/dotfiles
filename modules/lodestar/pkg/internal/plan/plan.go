@@ -112,6 +112,9 @@ type Action struct {
 	Ref      string `json:"ref,omitempty"`
 	PkgPath  string `json:"pkg_path,omitempty"`
 	Commit   string `json:"commit,omitempty"`
+	// build: the packages it's built against, whose versions the build
+	// reads again for the hash it records (BuiltAgainstHash)
+	BuiltAgainst []string `json:"built_against,omitempty"`
 
 	From   string `json:"from,omitempty"`
 	Why    string `json:"why,omitempty"`
