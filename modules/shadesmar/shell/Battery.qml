@@ -48,13 +48,15 @@ BarButton {
         }
     }
 
-    // brightnessctl's percentage, read when the popup opens
+    // brightnessctl's percentage, read when the popup opens; on the
+    // brightness keys' scale (-e4: modules/hyprland's binds.lua), as the OSD
+    // shows it, which gives more of the slider to the dim end
     property real brightness: -1
 
     Process {
         id: readBrightness
 
-        command: ["brightnessctl", "-m"]
+        command: ["brightnessctl", "-e4", "-m"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const p = parseInt(text.split(",")[3])
@@ -165,7 +167,7 @@ BarButton {
                     // at least 1 %: 0 turns the panel off
                     const p = Math.max(1, Math.round(v * 100))
                     battery.brightness = p / 100
-                    Quickshell.execDetached(["brightnessctl", "-q", "set", p + "%"])
+                    Quickshell.execDetached(["brightnessctl", "-q", "-e4", "-n2", "set", p + "%"])
                 }
             }
         }
