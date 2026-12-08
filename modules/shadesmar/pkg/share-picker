@@ -17,9 +17,31 @@ if ! said=$(qs -c shadesmar ipc call share pick "$dir/answer" "$token" "${XDPH_W
 	rm -rf "$dir"
 	exec hyprland-share-picker "$@"
 fi
-# the answer; nothing after ten minutes (shadesmar cancels a request it
-# drops when it reloads)
-answer=$(timeout 600 head -n 1 "$dir/answer")
+# The answer; nothing after ten minutes. shadesmar cancels a request it
+# drops when it reloads; should it go before answering (a crash, a
+# restart), Hyprland's picker asks instead, rather than the app waiting on.
+pids=$(qs list -c shadesmar 2> /dev/null | sed -n 's/^ *Process ID: *//p')
+timeout 600 head -n 1 "$dir/answer" > "$dir/said" &
+reader=$!
+if [ -n "$pids" ]; then
+	(
+		while sleep 1; do
+			for pid in $pids; do kill -0 "$pid" 2> /dev/null && continue 2; done
+			touch "$dir/gone"
+			kill "$reader"
+			exit
+		done
+	) > /dev/null 2>&1 & # (off the portal's pipe, which it reads to the end)
+	watcher=$!
+fi
+wait "$reader"
+[ -n "${watcher:-}" ] && kill "$watcher" 2> /dev/null
+answer=$(cat "$dir/said")
+gone=false
+[ -e "$dir/gone" ] && gone=true
 rm -rf "$dir"
+if [ -z "$answer" ] && $gone; then
+	exec hyprland-share-picker "$@"
+fi
 [ -n "$answer" ] && printf '[SELECTION]%s\n' "$answer"
 exit 0
