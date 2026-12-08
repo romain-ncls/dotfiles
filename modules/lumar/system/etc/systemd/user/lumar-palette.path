@@ -1,0 +1,9 @@
+[Unit]
+Description=lumar's colors follow its knobs
+
+[Path]
+# lumar's knobs (apply-lumar set, or an edit)
+PathChanged=%h/dotfiles/modules/lumar/palette.json
+
+[Install]
+WantedBy=default.target

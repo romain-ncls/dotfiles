@@ -1,0 +1,6 @@
+[Unit]
+Description=lumar's colors from its knobs
+
+[Service]
+Type=oneshot
+ExecStart=%h/dotfiles/modules/lumar/apply-lumar

@@ -1,0 +1,12 @@
+# LumineCapture: the Hyprland session's screenshots (docs/hyprland.md, Apps
+# and toolkits), with annotations; Flameshot is the fallback if it falls
+# short. Built from its own repo's PKGBUILD at a release's commit (a young
+# project, one main author: updates are read before the ref moves; a commit,
+# as a tag can be moved under it). Its keys are modules/hyprland's
+# binds.lua, its overlay's rules looknfeel.lua and windows.lua. config.toml here holds its settings; apply-lumar
+# (modules/lumar) writes them to ~/.config/LumineCapture/config.toml with
+# lumar's colors after them.
+pkg:
+  git: https://github.com/Netflate/LumineCapture.git
+  ref: 4b06623484c584aa7132e04ac55c867685b42eaa # v0.3.0
+  path: packaging/arch
