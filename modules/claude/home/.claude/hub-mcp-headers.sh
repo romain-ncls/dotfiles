@@ -1,5 +1,5 @@
 #!/bin/sh
-# Claude Code's headersHelper for the hub's MCP server (~/git/ai-project-management):
+# Claude Code's headersHelper for the hub's MCP server (~/git/hub):
 # prints the Authorization header from the token lodestar renders out of
 # Bitwarden (~/.config/hub/token, 0600), so the token never sits in ~/.claude.json.
 # A session the hub's runner started has HUB_JOB set: the job id goes along,

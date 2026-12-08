@@ -18,7 +18,7 @@ modules:
   - tools
   - git
   - claude
-  - hub-runner # runs the hub's jobs here (~/git/ai-project-management)
+  - hub-runner # runs the hub's jobs here (~/git/hub)
   - docker
   - logi-smartshift
   - nvidia
@@ -28,7 +28,7 @@ modules:
   - sshd
   - lodestar
 
-# Only the Go toolchain from the dev module: the hub (~/git/ai-project-management)
+# Only the Go toolchain from the dev module: the hub (~/git/hub)
 # is written in Go and developed here too. The rest of dev is the work laptop's.
 packages:
   - go

@@ -1,5 +1,5 @@
 # hub-runner: `hub runner`, which runs this PC's jobs from the hub
-# (~/git/ai-project-management, its D17): the user taps Run in the hub, the
+# (~/git/hub, its D17): the user taps Run in the hub, the
 # runner here starts claude -p in the job's repo and reports back. Only
 # the repos the hub allows for this host ever run (the hub's D10).
 #

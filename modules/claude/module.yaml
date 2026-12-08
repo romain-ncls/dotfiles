@@ -6,7 +6,7 @@ packages:
   - wl-clipboard # wl-paste: pasting a screenshot into Claude Code
 
 # hion (the user's streaming server) and the hub (their projects, ideas and
-# sessions: ~/git/ai-project-management), both LAN/VPN only, are MCP servers
+# sessions: ~/git/hub), both LAN/VPN only, are MCP servers
 # too. Each bearer token comes from Bitwarden (the homelab's "homelab
 # secrets.env" note) into a 0600 file, and a headersHelper script sends it,
 # so no token sits in ~/.claude.json.
