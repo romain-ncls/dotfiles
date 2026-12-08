@@ -27,6 +27,7 @@
   "effortLevel": "xhigh",
   "tui": "fullscreen",
   "skipWorkflowUsageWarning": true,
+  "feedbackSurveyRate": 0,
   "theme": "dark",
   "editorMode": "normal",
   "preferredNotifChannel": "auto",
