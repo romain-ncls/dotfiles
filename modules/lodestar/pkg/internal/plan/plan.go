@@ -112,6 +112,9 @@ type Action struct {
 	Ref      string `json:"ref,omitempty"`
 	PkgPath  string `json:"pkg_path,omitempty"`
 	Commit   string `json:"commit,omitempty"`
+	// build: the packages it's built against, whose versions the build
+	// reads again for the hash it records (BuiltAgainstHash)
+	BuiltAgainst []string `json:"built_against,omitempty"`
 
 	From   string `json:"from,omitempty"`
 	Why    string `json:"why,omitempty"`
@@ -193,6 +196,12 @@ func Compute(in Input) (*Plan, error) {
 	errs = append(errs, p.units(in, false), p.units(in, true))
 	p.user(in, u)
 	home := append(slices.Clone(c.Files), shortcutFiles(c)...)
+	hypr, notes, err := hyprlandShortcutFiles(c)
+	errs = append(errs, err)
+	for _, n := range notes {
+		p.note("%s", n)
+	}
+	home = append(home, hypr...)
 	home = append(home, braveFlagsFile(c, p.Home)...)
 	for _, f := range home {
 		if f.Scope == config.Home {

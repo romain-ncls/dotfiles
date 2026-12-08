@@ -75,8 +75,26 @@ func (e *env) build(a *plan.Action) error {
 	if err != nil {
 		return err
 	}
-	e.st.Packages[a.Module] = state.Built{Hash: a.Hash, Names: names}
+	hash := a.Hash
+	if len(a.BuiltAgainst) > 0 {
+		// The versions it's built against now: the plan read them before the
+		// apply, which may have installed or upgraded them since.
+		source, _, _ := strings.Cut(a.Hash, "\n")
+		hash = plan.BuiltAgainstHash(source, a.BuiltAgainst, installedVersion)
+	}
+	e.st.Packages[a.Module] = state.Built{Hash: hash, Names: names}
 	return nil
+}
+
+// installedVersion is a package's installed version, as the plan reads it
+// (pacman -Q).
+func installedVersion(name string) (string, bool) {
+	out, err := exec.Command("pacman", "-Q", name).Output()
+	if err != nil {
+		return "", false
+	}
+	_, version, ok := strings.Cut(strings.TrimSpace(string(out)), " ")
+	return version, ok
 }
 
 // pkgnames reads the package names a PKGBUILD builds.
