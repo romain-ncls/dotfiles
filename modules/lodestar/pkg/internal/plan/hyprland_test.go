@@ -1,6 +1,7 @@
 package plan
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -96,6 +97,9 @@ shortcuts:
       - Meta+/
       - Meta+Ctrl+/
     run: soundboard replay
+  - name: Email
+    keys: Meta+@
+    run: thunderbird
   - component: kwin
     action: Window Maximize
     keys: Meta+Up
@@ -125,6 +129,13 @@ shortcuts:
 	}
 	if strings.Contains(content, "Maximize") {
 		t.Errorf("a KDE action became a bind:\n%s", content)
+	}
+	// Meta+@ is AltGr+à on AZERTY: left out, with a note, and the plan goes on.
+	if strings.Contains(content, "thunderbird") {
+		t.Errorf("a key Hyprland can't have became a bind:\n%s", content)
+	}
+	if !slices.ContainsFunc(p.Notes, func(n string) bool { return strings.Contains(n, `shortcut "Email" not bound in Hyprland`) }) {
+		t.Errorf("no note for the left-out shortcut: %q", p.Notes)
 	}
 }
 

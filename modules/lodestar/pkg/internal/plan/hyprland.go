@@ -29,21 +29,23 @@ var xkbKeymap = func(layout string) (string, error) {
 // hyprlandShortcutFiles writes the command shortcuts (name, keys, run) as
 // Hyprland binds, with the keys Plasma has them on. KDE's own actions
 // (component, action) have no meaning there: modules/hyprland binds their
-// equivalents itself.
-func hyprlandShortcutFiles(c *config.Config) ([]*config.File, error) {
+// equivalents itself. A key Hyprland can't have (one typed with AltGr)
+// leaves that bind out, with a note: the rest of the plan still applies.
+func hyprlandShortcutFiles(c *config.Config) ([]*config.File, []string, error) {
 	i := slices.IndexFunc(c.Packages, func(p config.Item) bool { return p.Name == "hyprland" })
 	if i < 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	keymap, err := xkbKeymap(kbLayout(c))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	levels := parseKeymap(keymap)
 
+	var notes []string
 	var b strings.Builder
 	b.WriteString("-- Written by lodestar (internal/plan/hyprland.go) from the modules'\n" +
-		"-- shortcuts, with the keys Plasma has them on. Required by\n" +
+		"-- shortcuts, with the keys Plasma has them on. Loaded by\n" +
 		"-- modules/hyprland's config: change the modules, not this file.\n\n")
 	for _, s := range c.Shortcuts {
 		if s.Run == "" {
@@ -52,7 +54,8 @@ func hyprlandShortcutFiles(c *config.Config) ([]*config.File, error) {
 		for _, k := range s.Keys {
 			keys, err := hyprKeys(k, levels)
 			if err != nil {
-				return nil, fmt.Errorf("%s: shortcut %q: %w", s.From, s.Name, err)
+				notes = append(notes, fmt.Sprintf("%s: shortcut %q not bound in Hyprland: %v", s.From, s.Name, err))
+				continue
 			}
 			fmt.Fprintf(&b, "hl.bind(%s, hl.dsp.exec_cmd(%s), { description = %s })\n",
 				luaString(keys), luaString(s.Run), luaString(s.Name))
@@ -63,7 +66,7 @@ func hyprlandShortcutFiles(c *config.Config) ([]*config.File, error) {
 		Scope:     config.Home,
 		Generated: []byte(b.String()),
 		From:      c.Packages[i].From,
-	}}, nil
+	}}, notes, nil
 }
 
 // kbLayout is the keyboard layout the host declares for Plasma (kxkbrc),
