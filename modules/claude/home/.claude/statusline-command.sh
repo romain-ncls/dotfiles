@@ -1,7 +1,9 @@
 #!/bin/bash
 # Claude Code statusline
-# Shows: current directory | git branch | model | context usage | rate limits
+# Shows: current directory | git branch | model (effort) | context usage | rate limits
 # Context and rate-limit segments render as "NN% <progress bar>".
+# Claude's worktrees (<repo>/.claude/worktrees/<name>) show as <repo>/…/<name>,
+# without their default branch (worktree-<name>), which repeats the name.
 
 input=$(cat)
 
@@ -31,21 +33,23 @@ BAR_FILL='█'
 BAR_EMPTY='░'
 BAR_PARTIAL=('' '▏' '▎' '▍' '▌' '▋' '▊' '▉')
 
-# --- one parse pass: cwd, model, ctx%, 5h%, 7d% separated by US (0x1f).
+# --- one parse pass: cwd, model, effort, ctx%, 5h%, 7d% separated by US (0x1f).
 # A non-whitespace delimiter is required: bash `read` collapses runs of
 # IFS-whitespace (tabs/spaces), which would shift values into the wrong slots
-# whenever a middle field is empty. ---
+# whenever a middle field is empty (effort.level is absent for a model
+# without the effort parameter). ---
 fields=$("$JQ" -r '
   def n: if . == null then "" else tostring end;
   [ (.workspace.current_dir // .cwd // ""),
     (.model.display_name // ""),
+    (try .effort.level catch null | n),
     (try .context_window.used_percentage catch null | n),
     (try .rate_limits.five_hour.used_percentage catch null | n),
     (try .rate_limits.seven_day.used_percentage catch null | n)
   ] | map(gsub("[\n]"; " ")) | join("")
 ' <<<"$input" 2>/dev/null)
 
-IFS=$'\x1f' read -r cwd model ctx five week <<<"$fields"
+IFS=$'\x1f' read -r cwd model effort ctx five week <<<"$fields"
 
 # --- the limits for shadesmar's bar (its Claude item, modules/shadesmar):
 # the windows as Claude Code hands them (used_percentage 0-100, resets_at in
@@ -96,19 +100,29 @@ meter() {
 
 segments=()
 
-# --- 1. current directory (shortened with ~) ---
+# --- 1. current directory (shortened with ~; a Claude worktree as <repo>/…/<name>) ---
+worktree=""
 if [ -n "$cwd" ]; then
-  segments+=("${C_DIR}${cwd/#$HOME/\~}${C_RESET}")
+  dir=${cwd/#$HOME/\~}
+  if [[ $dir =~ ^(.*)/\.claude/worktrees/([^/]+)(/.*)?$ ]]; then
+    worktree=${BASH_REMATCH[2]}
+    dir="${BASH_REMATCH[1]}/…/${worktree}${BASH_REMATCH[3]}"
+  fi
+  segments+=("${C_DIR}${dir}${C_RESET}")
 fi
 
-# --- 2. git branch (omitted when not in a repo / detached HEAD) ---
+# --- 2. git branch (omitted when not in a repo / detached HEAD, and for a
+# worktree's default branch, which the directory already names) ---
 if [ -n "$cwd" ] && [ -d "$cwd" ]; then
   branch=$(git --no-optional-locks -C "$cwd" branch --show-current 2>/dev/null)
-  [ -n "$branch" ] && segments+=("${C_GIT}${branch}${C_RESET}")
+  [ -n "$branch" ] && [ "$branch" != "worktree-$worktree" ] && segments+=("${C_GIT}${branch}${C_RESET}")
 fi
 
-# --- 3. model display name ---
-[ -n "$model" ] && segments+=("${C_MODEL}${model}${C_RESET}")
+# --- 3. model display name, and its effort level ---
+if [ -n "$model" ]; then
+  [ -n "$effort" ] && model="$model ($effort)"
+  segments+=("${C_MODEL}${model}${C_RESET}")
+fi
 
 # --- 4. context window usage ---
 [ -n "$ctx" ] && segments+=("$(meter ctx "$ctx" 10)")
