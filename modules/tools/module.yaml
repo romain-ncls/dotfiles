@@ -5,4 +5,5 @@ packages:
   - github-cli
   - android-tools # adb and fastboot, for the phone server (~/git/homelab)
   - claude-code
+  - rsync # copies between the PCs over SSH
   - visual-studio-code-bin # settings and extensions still on Settings Sync (docs/decisions.md)

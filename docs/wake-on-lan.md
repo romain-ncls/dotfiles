@@ -61,10 +61,12 @@ learned), which is also why it doesn't answer pings.
   Freebox Connect app (device → wake), or Freebox OS at http://192.168.1.254
   over the VPN. The home server could too (wandersail's key isn't authorized
   on it yet).
-- The Freebox lists menadion twice: `menadion.home` (192.168.1.157) and
-  `menadion1.home` (192.168.1.102). Wake the one with the wired card's MAC,
-  `d8:bb:c1:8a:38:87`; the other is probably Windows registering separately,
-  or the Wi-Fi.
+- On 2026-11-22 the Freebox listed menadion twice: `menadion.home`
+  (192.168.1.157) and `menadion1.home` (192.168.1.102). Wake the one with the
+  wired card's MAC, `d8:bb:c1:8a:38:87`; the other is probably Windows
+  registering separately, or the Wi-Fi. These addresses are DHCP leases and
+  they move: on 2026-12-09 menadion was at 192.168.1.15, and .157 didn't
+  answer. Go by the MAC, not the address.
 - The packet that woke it on 2026-11-22: a UDP broadcast to port 9 from
   192.168.1.194, the MAC 16 times after 6 × `ff`.
 
