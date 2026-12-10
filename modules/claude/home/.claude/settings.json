@@ -11,8 +11,11 @@
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "/usr/lib/hub-runner/hub hook start 2>/dev/null || true" }] }
+    ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/notify.sh done" }] }
+      { "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/stop.sh" }] }
     ],
     "StopFailure": [
       { "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/notify.sh error" }] }
