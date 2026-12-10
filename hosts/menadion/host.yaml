@@ -5,6 +5,7 @@ modules:
   - boot
   - dns
   - desktop
+  - noto-emoji-3d
   - kde
   - nalthis
   - darkly

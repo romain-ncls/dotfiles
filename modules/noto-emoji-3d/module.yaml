@@ -1,0 +1,7 @@
+# Google's Noto 3D emoji in place of the flat Noto Color Emoji. The 3D font's
+# family name is also "Noto Color Emoji", so every app that asks for it (or
+# falls back to it) gets the 3D one; the fontconfig rule in /etc/fonts/conf.d
+# hides the 2D file, which noto-fonts-emoji (desktop) keeps installing.
+# Dropping this module brings the 2D emoji back.
+packages:
+  - noto-fonts-emoji-3d # Noto-3D-192.ttf: the whole set, 192 px bitmaps

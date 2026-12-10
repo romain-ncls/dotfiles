@@ -6,6 +6,7 @@ modules:
   - secureboot
   - dns
   - desktop
+  - noto-emoji-3d
   - kde
   - hyprland
   - hyprslide
