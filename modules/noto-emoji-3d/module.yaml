@@ -1,8 +1,13 @@
-# Google's Noto 3D emoji in place of the flat Noto Color Emoji. The 3D font's
-# family name is also "Noto Color Emoji", so every app that asks for it (or
-# falls back to it) gets the 3D one; the fontconfig rule in /etc/fonts/conf.d
-# hides the 2D file, which noto-fonts-emoji (desktop) keeps installing.
-# The font comes from pkg/, not Arch's noto-fonts-emoji-3d: the same file with
-# a table added so Qt doesn't make every line holding an emoji ~10x too tall
-# (docs/decisions.md). The rule hides Arch's file too, until prune removes it.
-# Dropping this module brings the 2D emoji back.
+# Google's Noto 3D emoji in place of the flat Noto Color Emoji, except in
+# plasmashell (notifications, panel), which keeps the flat ones: Qt makes a
+# line holding a 3D emoji ~10x too tall (docs/decisions.md). The 3D font's
+# family name is also "Noto Color Emoji"; the fontconfig rule in
+# /etc/fonts/conf.d renames the flat font (noto-fonts-emoji, desktop) so the
+# 3D one alone answers to it, and gives plasmashell the flat one.
+# Dropping this module brings the flat emoji back everywhere.
+packages:
+  - noto-fonts-emoji-3d # Noto-3D-192.ttf: the whole set, 192 px bitmaps
+hooks:
+  # The rename happens when fontconfig scans the fonts: rebuild that cache.
+  - run: fc-cache -f /usr/share/fonts/noto
+    as: root

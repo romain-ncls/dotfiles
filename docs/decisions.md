@@ -566,28 +566,28 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
 
 ## Emoji (noto-emoji-3d module)
 
-- **3D emoji everywhere** (10 Dec 2026): Google's Noto 3D font has the 2D
-  font's family name, "Noto Color Emoji", and a fontconfig rule hides the 2D
-  file, so every app falls back to the 3D one.
-- **Our own package, not Arch's `noto-fonts-emoji-3d`** (11 Dec 2026). With
-  Arch's file, a line holding an emoji was ~10x too tall in every Qt app:
-  Plasma's notifications (Claude Code's "✅ Task finished") got a scrollbar and
-  blank space around their one line. Cause, a Qt bug (6.11 to dev):
-  `QFontEngine::initializeHeightMetrics` reads hhea/OS/2 line metrics in font
-  units over the em size, which is the bitmap's pixel size for a bitmap-only
-  font; it skips them for fonts with an `EBLC`, `CBLC` or `bdat` table, but
-  not `sbix`, where the 3D font keeps its bitmaps. `pkg/` rebuilds the same
-  upstream file with a 4-byte `bdat` table added (`qt-line-metrics.py`): Qt
-  then takes FreeType's metrics, and FreeType ignores `bdat` without a `bloc`
-  table, so other apps see no change. Rejected: `QT_USE_SYSTEM_LINE_METRICS=1`
-  (Qt's own switch) moves every Qt line by 1–2 px; dropping the emoji from
-  Claude Code's notifications leaves every other emoji (KDE Connect, Brave)
-  broken.
-- **Beside Arch's file, not over it.** A package that conflicts with an
-  installed one makes `pacman -U --noconfirm` fail, so ours installs to
-  `/usr/share/fonts/noto-emoji-3d/` and the fontconfig rule hides Arch's file
-  until `lodestar prune` removes the package. When Qt checks `sbix` too, drop
-  `pkg/` and list `noto-fonts-emoji-3d` again.
+- **3D emoji everywhere but plasmashell** (10 Dec 2026). Google's Noto 3D font
+  has the flat font's family name, "Noto Color Emoji". A fontconfig rule
+  renames the flat one ("Noto Color Emoji 2D", at scan time: the module's hook
+  runs `fc-cache`), so the name and the `emoji` alias mean the 3D font.
+- **plasmashell keeps the flat emoji** (11 Dec 2026). With the 3D font, a line
+  holding an emoji is ~10x too tall in every Qt app: Plasma's notifications
+  (Claude Code's "✅ Task finished") got a scrollbar and blank space around
+  their one line. Cause, a Qt bug (6.11 to dev):
+  `QFontEngine::initializeHeightMetrics` reads a bitmap font's hhea metrics
+  over its pixel size unless it has an `EBLC`, `CBLC` or `bdat` table, and
+  misses `sbix`, where the 3D font keeps its bitmaps. A rule matching the
+  program name (`prgname`) puts the flat font first for plasmashell. Other Qt
+  apps (Dolphin, Kate, KDE Connect's window) still get tall lines where an
+  emoji shows; browsers and GTK apps don't use Qt.
+- **Rejected:** a copy of the 3D font with a 4-byte `bdat` table, which fixes
+  every Qt app (tried in bc25d68): a font package to keep up with Arch's, for
+  a Qt bug. `FONTCONFIG_FILE` on plasmashell's unit: KIO hands its environment
+  to the apps it starts, so Brave opened from the panel would get the flat
+  emoji too. Hiding a font per app: `rejectfont` is global, and Qt picks a
+  fallback by family name from the list it builds at start. Qt's
+  `QT_USE_SYSTEM_LINE_METRICS=1`: moves every line of every Qt app by 1-2 px.
+  When Qt checks `sbix` too (backlog: report it upstream), drop the prgname rule.
 
 ## Left out of the NixOS port (work laptop)
 
