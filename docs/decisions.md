@@ -564,6 +564,31 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
 - **The Plasma Login greeter** runs KWin as the `plasmalogin` user, whose home
   is private: `/etc/xdg/kcminputrc` sets the default for every account instead.
 
+## Emoji (noto-emoji-3d module)
+
+- **3D emoji everywhere** (10 Dec 2026): Google's Noto 3D font has the 2D
+  font's family name, "Noto Color Emoji", and a fontconfig rule hides the 2D
+  file, so every app falls back to the 3D one.
+- **Our own package, not Arch's `noto-fonts-emoji-3d`** (11 Dec 2026). With
+  Arch's file, a line holding an emoji was ~10x too tall in every Qt app:
+  Plasma's notifications (Claude Code's "✅ Task finished") got a scrollbar and
+  blank space around their one line. Cause, a Qt bug (6.11 to dev):
+  `QFontEngine::initializeHeightMetrics` reads hhea/OS/2 line metrics in font
+  units over the em size, which is the bitmap's pixel size for a bitmap-only
+  font; it skips them for fonts with an `EBLC`, `CBLC` or `bdat` table, but
+  not `sbix`, where the 3D font keeps its bitmaps. `pkg/` rebuilds the same
+  upstream file with a 4-byte `bdat` table added (`qt-line-metrics.py`): Qt
+  then takes FreeType's metrics, and FreeType ignores `bdat` without a `bloc`
+  table, so other apps see no change. Rejected: `QT_USE_SYSTEM_LINE_METRICS=1`
+  (Qt's own switch) moves every Qt line by 1–2 px; dropping the emoji from
+  Claude Code's notifications leaves every other emoji (KDE Connect, Brave)
+  broken.
+- **Beside Arch's file, not over it.** A package that conflicts with an
+  installed one makes `pacman -U --noconfirm` fail, so ours installs to
+  `/usr/share/fonts/noto-emoji-3d/` and the fontconfig rule hides Arch's file
+  until `lodestar prune` removes the package. When Qt checks `sbix` too, drop
+  `pkg/` and list `noto-fonts-emoji-3d` again.
+
 ## Left out of the NixOS port (work laptop)
 
 - **konsave, CUPS, the monochrome emoji font**: not needed (no printer).
