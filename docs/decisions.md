@@ -376,6 +376,14 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   the default (1–20, rounded down without acceleration). `/scroll-speed`
   changes it and writes it into the live `settings.json`, so copy the value
   back here afterwards.
+- **Session transcripts go after 30 days, Claude Code's default**
+  (`cleanupPeriodDays` left unset, 11 Dec 2026). The user never reopens old
+  sessions, and what they hold is kept elsewhere: the work in each project's
+  repo, the sessions on the hub, where each PC's runner sends them every 10
+  minutes with the user's messages whole (hub #94, #96). Keeping them longer
+  (hub #98) was turned down for that reason. The one catch: a fix to the
+  hub's digests reaches only the sessions still on disk, so resend within the
+  30 days.
 
 ## Remote desktop (home PC)
 
