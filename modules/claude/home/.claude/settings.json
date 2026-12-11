@@ -17,6 +17,12 @@
     "Stop": [
       { "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/stop.sh" }] }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "SendUserFile",
+        "hooks": [{ "type": "command", "command": "/usr/lib/hub-runner/hub hook file 2>/dev/null || true" }]
+      }
+    ],
     "StopFailure": [
       { "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/notify.sh error" }] }
     ],
