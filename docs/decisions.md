@@ -384,6 +384,18 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   (hub #98) was turned down for that reason. The one catch: a fix to the
   hub's digests reaches only the sessions still on disk, so resend within the
   30 days.
+- **No claude.ai artifacts in personal work** (11 Dec 2026, hub #23, the
+  hub's D7). Pages for the user go to the hub (`publish_artifact`, `hub
+  publish`). `settings.json` is a template for it: on menadion (personal
+  only) `permissions.deny` takes out Claude Code's built-in
+  `claude-artifacts` MCP server and the older `Artifact`,
+  `ArtifactComments`, `ArtifactData` tools everywhere (checked in a bg
+  session: none left, the hub's 12 there). On wandersail, the work laptop,
+  a deny would also hit work sessions, which can't use the hub: a
+  PreToolUse hook, `hub hook artifact`, refuses those tools only in the
+  hub's repos and jobs (user's answer, hub ask 98; the hook is in
+  hub-runner from hub 6c07a0f). The hook is on both hosts; on menadion it
+  never fires.
 
 ## Remote desktop (home PC)
 

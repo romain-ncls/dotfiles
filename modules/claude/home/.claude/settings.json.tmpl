@@ -4,6 +4,9 @@
       "mcp__raindrop__delete_bookmarks",
       "mcp__raindrop__delete_collections"
     ],
+{{- if eq .host "menadion" }}
+    "deny": ["mcp__claude-artifacts", "Artifact", "ArtifactComments", "ArtifactData"],
+{{- end }}
     "defaultMode": "auto"
   },
   "statusLine": {
@@ -16,6 +19,12 @@
     ],
     "Stop": [
       { "hooks": [{ "type": "command", "command": "bash ~/.claude/hooks/stop.sh" }] }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Artifact|ArtifactComments|ArtifactData|mcp__claude-artifacts__.*",
+        "hooks": [{ "type": "command", "command": "/usr/lib/hub-runner/hub hook artifact 2>/dev/null || true" }]
+      }
     ],
     "PostToolUse": [
       {
