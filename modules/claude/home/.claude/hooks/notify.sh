@@ -8,6 +8,12 @@ input=$(cat)
 kind=$1
 field() { jq -r "$1 // empty" <<<"$input"; }
 
+# Only sessions I work in myself ring. Claude Code sets
+# CLAUDE_CODE_SESSION_ATTENDED to 1 in an interactive session in a terminal,
+# to 0 in a background (--bg) session or a -p run: the hub's jobs and chats,
+# and the sessions agents start (those run in Claude's daemon and don't
+# inherit HUB_JOB). Unset (an older Claude Code): ring.
+[ "${CLAUDE_CODE_SESSION_ATTENDED:-1}" = 0 ] && exit 0
 # Jobs the hub runs (HUB_JOB set) tell the user through the hub, not here.
 [ -n "$HUB_JOB" ] && exit 0
 
