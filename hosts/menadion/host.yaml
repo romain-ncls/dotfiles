@@ -51,6 +51,13 @@ boot:
   limine: limine.conf # globals and the Windows entry
 
 files:
+  # Linger: the empty file `loginctl enable-linger romain` makes. romain's
+  # systemd manager starts at boot and stays after logout, and with it
+  # hub-runner and Claude's daemon, which holds every agent's session.
+  # menadion is used headless, over SSH: without it, closing the last SSH
+  # session killed them all (hub #88). Not on wandersail, the work laptop.
+  /var/lib/systemd/linger/romain:
+    mode: "0644"
   /etc/sudoers.d/50-reboot-to-windows:
     mode: 0440
     check: visudo -cf {}

@@ -410,6 +410,16 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   firewall. Who may log in is per host, in `hosts/<host>/home/.ssh/authorized_keys`
   (wandersail's key, the same one the homelab authorizes). The key's comment is
   dropped there: it is the work email, and this repo is public.
+- **Linger for romain on menadion** (11 Dec 2026, hub #88):
+  `hosts/menadion/system/var/lib/systemd/linger/romain`, the empty file
+  `loginctl enable-linger` makes. menadion is used headless, over SSH, and
+  logind stopped romain's systemd manager whenever the last session closed,
+  killing hub-runner and Claude's daemon with every agent's session in it
+  (11 Dec: an SSH session open for 7 s started a dream; its close killed it).
+  With linger the manager starts at boot (a Wake-on-LAN brings the runner up)
+  and outlives logout. logind checks the file each time, so it takes effect
+  at once. Not on wandersail: agents outliving logout on the work laptop is
+  the user's call.
 
 ## Docker
 
