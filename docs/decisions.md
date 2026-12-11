@@ -396,6 +396,14 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   hub's repos and jobs (user's answer, hub ask 98; the hook is in
   hub-runner from hub 6c07a0f). The hook is on both hosts; on menadion it
   never fires.
+- **Desktop notifications only from sessions in a terminal** (11 Dec 2026,
+  hub #125). `hooks/notify.sh` rings when `CLAUDE_CODE_SESSION_ATTENDED`
+  is 1, which Claude Code sets in an interactive session only: 0 in a `--bg`
+  session (even with a terminal attached) and in a `-p` run. `HUB_JOB` alone
+  wasn't enough: the hub's jobs carry it through `--settings`, but the
+  `claude --bg` sessions agents start to test something run in Claude's
+  daemon without it, and each rang "Task finished". A session the user
+  backgrounds goes quiet too: it then runs in the daemon.
 
 ## Remote desktop (home PC)
 
