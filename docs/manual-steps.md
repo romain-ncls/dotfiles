@@ -161,6 +161,15 @@ new Secure Boot keys, a db/dbx update (fwupd), a BIOS update or reset. Re-bind:
 - Brave: lumar's theme loads by itself too (lumar's `brave: extensions`):
   Settings > Appearance shows Lumar as the theme, in place of Classic.
 - JetBrains Toolbox: install GoLand, WebStorm, PyCharm and DataGrip.
+- Discord and mutectl: `mutectl-discord` talks to Discord as a Discord app
+  of your own. At discord.com/developers/applications: *New Application*;
+  under OAuth2, add the redirect `http://127.0.0.1` and reset the secret;
+  keep the secret as the password of the Bitwarden item `discord-mutectl`
+  (lodestar writes it to `~/.config/mutectl/discord-secret`). The app's ID is
+  `-client-id`'s default in `modules/mutectl/pkg/mutectl-discord/main.go`.
+  The first time `mutectl-discord` reaches Discord, Discord asks to
+  authorize the app: accept. It keeps and renews its token in
+  `~/.local/state/mutectl/`.
 - NetworkManager: join the Wi-Fi networks (their passwords are in
   Bitwarden). The VPNs need nothing: lodestar writes them from Bitwarden
   (docs/decisions.md, VPNs).

@@ -455,7 +455,7 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
 
 ## Discord (work laptop)
 
-- **OpenASAR and Vencord, with the mutectl plugin**, as on NixOS. Arch's
+- **OpenASAR and Vencord**, as on NixOS. Arch's
   `discord` package is only a bootstrapper: Discord installs itself into
   `~/.config/discord/app-<version>` and updates itself there, so the mods
   cannot be part of a system package. `modules/discord/pkg` builds them;
@@ -473,8 +473,26 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   "OpenH264" on in Discord's Voice & Video settings: without it Discord has
   no software H.264 decoder and those streams don't play at all. Its
   self-update is removed too, or it would bring upstream's default back.
-- **Not Vesktop**: it doesn't run OpenASAR, and the official client is what
-  mutectl's plugin was written against.
+- **Not Vesktop**: it doesn't run OpenASAR, and mutectl needs the official
+  client's local RPC.
+- **mutectl sets Discord's mute through Discord's local RPC**
+  (`mutectl-discord`), no longer through a Vencord plugin (tested
+  2026-12-14). Discord's Rust client, Phoenix, has no JavaScript for Vencord
+  to patch, but it keeps the same RPC (`discord-ipc-N` socket,
+  `SET_VOICE_SETTINGS`). Measured on the Electron client:
+  - a command over an open connection: 3.5-6 ms (25 ms from `mutectl` to
+    Discord's tray); opening a connection and logging in: 0.2-0.5 s, so
+    `mutectl-discord` keeps one open, and waits 30 s between connections
+    (Discord allows 2 a minute).
+  - the voice commands need OAuth (`rpc.voice.write`): an unapproved app
+    gets it for its owner, so it is the user's own app (manual-steps.md).
+    `SET_VOICE_SETTINGS_2`, which needs no login, only changes a voice state
+    of the app's own, not the user's mute.
+  - Discord keeps the settings when the app disconnects (older docs said it
+    reverts them).
+  - Rejected: clicking the tray menu's Mute/Deafen over D-Bus (the labels
+    are translated, and Phoenix's tray has no such items); Discord's own
+    keybinds (toggles only, blind to the state).
 - **Discord's playback gets at least 1024 samples (21 ms)**
   (`pipewire-pulse.conf.d/50-discord-latency.conf`). In a call it asks for
   7.5 ms, which drops the whole PipeWire graph to 5.3 ms cycles; Spotify

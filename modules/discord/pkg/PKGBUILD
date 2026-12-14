@@ -1,12 +1,12 @@
-# Local package: OpenASAR and Vencord (with the mutectl plugin) for Discord,
+# Local package: OpenASAR and Vencord for Discord,
 # as the NixOS config had them. Arch's discord package only bootstraps
 # Discord into ~/.config/discord/app-<version>, which Discord's own updater
 # then keeps up to date; discord-openasar-vencord puts the two mods there.
 pkgname=discord-openasar-vencord
 pkgver=1.15.16 # Vencord's version
 _openasar=5a44615cad9db23ae57573c498b26bae4e6e255b
-pkgrel=2
-pkgdesc='OpenASAR and Vencord, with the mutectl plugin, for Discord'
+pkgrel=3
+pkgdesc='OpenASAR and Vencord for Discord'
 arch=(any)
 license=(AGPL-3.0-only GPL-3.0-only)
 options=(!debug !strip)
@@ -34,9 +34,6 @@ prepare() {
 	# Its self-update would put back upstream's build: this package updates it.
 	echo "module.exports = async () => log('AsarUpdate', 'Removed');" >src/asarUpdate.js
 	sed -i "s/'nightly'/'nightly-${_openasar::7}'/" src/index.js
-
-	mkdir -p "$srcdir/vencord/src/userplugins"
-	cp "$startdir/../../mutectl/mutectl-vencord-plugin.ts" "$srcdir/vencord/src/userplugins/mutectl.ts"
 }
 
 build() {

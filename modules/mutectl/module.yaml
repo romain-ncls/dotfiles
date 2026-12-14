@@ -1,13 +1,22 @@
-# mutectl: one mute state for the microphone, Discord (the Vencord plugin in
-# mutectl-vencord-plugin.ts, built by the discord module) and Teams in Brave
-# (chrome-extension/, which Brave loads from this folder at each start; a
-# Brave policy lets Teams reach mutectl-service on localhost without asking).
-# pkg/ builds mutectl, its service and lock-afk (KDE Connect's "Lock AFK"
-# command). chrome-extension/icons/*.png are rendered from the SVGs next to
-# them: icon-16.png from icon-16.svg, the others from icon.svg
-# (rsvg-convert -w N).
+# mutectl: one mute state for the microphone, Discord and Teams in Brave.
+# mutectl-service relays each command as an event on localhost; Discord gets
+# it from mutectl-discord (a user service), which sets Discord's own mute and
+# deafen through Discord's local RPC, as the user's own Discord app (its
+# secret from Bitwarden, the app itself by hand: docs/manual-steps.md); Teams
+# from chrome-extension/, which Brave loads from this folder at each start (a
+# Brave policy lets Teams reach mutectl-service without asking). pkg/ builds
+# mutectl, both services and lock-afk (KDE Connect's "Lock AFK" command).
+# chrome-extension/icons/*.png are rendered from the SVGs next to them:
+# icon-16.png from icon-16.svg, the others from icon.svg (rsvg-convert -w N).
 services:
   - mutectl.service
+
+user-services:
+  - mutectl-discord.service
+
+files:
+  ~/.config/mutectl/discord-secret:
+    mode: "0600"
 
 brave:
   extensions:

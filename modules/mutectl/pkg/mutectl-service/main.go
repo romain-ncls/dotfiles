@@ -1,5 +1,5 @@
-// mutectl-service relays mute commands to the call clients (the Vencord
-// plugin, the Teams Chrome extension) as Server-Sent Events.
+// mutectl-service relays mute commands to the call clients (mutectl-discord,
+// the Teams Chrome extension) as Server-Sent Events.
 //
 // POST /mute, /unmute or /afk broadcasts an event of that name to every
 // client subscribed to GET /sse. Clients listen with

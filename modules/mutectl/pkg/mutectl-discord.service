@@ -1,0 +1,12 @@
+[Unit]
+Description=Discord's mute and deafen follow mutectl
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/mutectl-discord
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
