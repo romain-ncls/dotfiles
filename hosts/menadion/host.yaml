@@ -61,6 +61,10 @@ files:
   /etc/sudoers.d/50-reboot-to-windows:
     mode: 0440
     check: visudo -cf {}
+  # The hub's power-off (hub D48): its runner may power menadion off with
+  # no one logged in, after the hub woke it.
+  /etc/polkit-1/rules.d/50-hub-power-off.rules:
+    mode: "0644"
   ~/.ssh/authorized_keys:
     mode: 0600
 

@@ -179,6 +179,14 @@ installing the home PC on 3 Oct 2026; the original install runbook is the
   `d3cold_allowed=0`, MSI "Wake Up Event By BIOS" + "Resume By PCI-E
   Device", a udev `.link` file with `WakeOnLan=magic`. The investigation,
   the package and the upstream plan: `docs/wake-on-lan.md`.
+- **The hub powers menadion off too (17 Dec 2026, hub #194, its D48).** The
+  hub wakes it; from the same button, after a confirm, the user powers it
+  off: hub-runner runs `systemctl poweroff`. As a user service with no
+  session of its own (linger), polkit lets it do that only while romain has
+  a graphical session, and after a remote wake nobody logs in. So
+  `/etc/polkit-1/rules.d/50-hub-power-off.rules` (host files) allows
+  `org.freedesktop.login1.power-off` for romain, nothing more: other users
+  logged in or a shutdown-blocking inhibitor still ask for a password.
 
 ## OLED TV (home PC)
 

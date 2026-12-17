@@ -1,0 +1,10 @@
+// The hub powers menadion off at the user's go (hub D48): its runner, a user
+// service that runs with no one logged in (linger), runs `systemctl
+// poweroff`. logind lets a user service do it only while the user has a
+// graphical session; this lets romain do it without one. Other users still
+// logged in, or an inhibitor that blocks shutdown, still need a password.
+polkit.addRule(function (action, subject) {
+	if (action.id == "org.freedesktop.login1.power-off" && subject.user == "romain") {
+		return polkit.Result.YES;
+	}
+});
