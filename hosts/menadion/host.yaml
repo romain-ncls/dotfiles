@@ -34,6 +34,13 @@ modules:
 packages:
   - go
 
+# qBittorrent's web UI (turned on in the app: docs/manual-steps.md), for qui
+# on the homelab, which shows this PC's downloads beside the phone's (hub
+# #245). The home network and the VPN reach it; the internet doesn't.
+firewall:
+  tcp:
+    - 8080
+
 vars:
   name: Romain Nicolas
   email: nicolasromain0@gmail.com

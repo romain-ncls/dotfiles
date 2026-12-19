@@ -448,6 +448,12 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   and outlives logout. logind checks the file each time, so it takes effect
   at once. Not on wandersail: agents outliving logout on the work laptop is
   the user's call.
+- **qBittorrent's web UI open on the LAN** (19 Dec 2026, hub #245): port
+  8080 on menadion, so qui on the homelab shows this PC's downloads beside
+  the phone's (the user's call). lodestar's firewall opens a port to every
+  source, so the whole home network and the Freebox VPN reach its sign-in
+  page; qBittorrent's own password guards it, and the Freebox forwards
+  nothing to this PC. Not on wandersail.
 
 ## Docker
 

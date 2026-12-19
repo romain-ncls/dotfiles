@@ -89,6 +89,13 @@ pairing on another channel is a separate entry: `bluetoothctl remove <addr>`.
 If the Windows boot animation looks stretched, from an elevated prompt:
 `bcdedit /set {globalsettings} highestmode on`.
 
+### qBittorrent's web UI, for qui on the homelab
+In qBittorrent, Tools → Options → Web UI: on, port 8080, a username and a
+password of your own (its config file keeps the password's hash, so it stays
+out of this repo). The port is open in `hosts/menadion/host.yaml`. Then, in
+qui (`https://qui.romainncls.dev`), Settings → Instances: this PC at
+`http://192.168.1.15:8080` with that login (homelab's `docs/install.md`).
+
 ## Work laptop (wandersail) only
 
 ### First boot after `lodestar install`
