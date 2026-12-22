@@ -236,6 +236,10 @@ func (o *options) plan() (*plan.Plan, error) {
 	return planFor(c)
 }
 
+// vault is shared by the plans of a run (upgrade makes two): it is unlocked
+// at most once.
+var vault = &render.Bitwarden{Interactive: ui.IsTerminal(os.Stdin)}
+
 func planFor(c *config.Config) (*plan.Plan, error) {
 	return planWith(c, nil)
 }
@@ -246,7 +250,7 @@ func planWith(c *config.Config, rebuild map[string]bool) (*plan.Plan, error) {
 		Config:  c,
 		Machine: machine.Local{},
 		Facts:   &render.MachineFacts{},
-		Secrets: &render.Bitwarden{Interactive: ui.IsTerminal(os.Stdin)},
+		Secrets: vault,
 	})
 }
 
@@ -296,6 +300,7 @@ func startLog() *runlog.Log {
 		fmt.Fprintln(os.Stderr, "lodestar: no log:", err)
 		return nil
 	}
+	vault.Asking = func() { log.Printf("(bitwarden: asked for the master password)\n") }
 	return log
 }
 
@@ -446,15 +451,14 @@ func cmdPrune(o *options, args []string) (err error) {
 }
 
 // runLogged runs an interactive command on the terminal. The log gets the
-// command line, its stderr (pacman's questions, makepkg) and what pacman
-// changed; its stdout stays on the terminal only, where pacman draws its
-// colours and progress bars, and so do the answers.
+// command line, what it printed and what pacman changed; the answers are
+// typed on the terminal and don't reach it.
 func runLogged(log *runlog.Log, args ...string) error {
 	log.Printf("$ %s\n", strings.Join(args, " "))
 	start := time.Now()
 	cmd := exec.Command(args[0], args[1:]...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, log.Tee(os.Stderr)
-	err := cmd.Run()
+	cmd.Stdin = os.Stdin
+	err := apply.Output{Term: os.Stdout, Log: log}.Run(cmd)
 	log.Transactions(runlog.PacmanLog, start)
 	if err != nil {
 		return fmt.Errorf("%s: %w", args[0], err)

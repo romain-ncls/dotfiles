@@ -73,14 +73,15 @@ changed in System Settings since the last apply: `lodestar kde review --list`.
   (3 → 10 min; `faillock --user romain --reset` clears it without sudo).
   `lodestar apply`, `prune` and `upgrade` ask for the password once: tell the
   user to run them in their terminal. Each run writes its log (the plan, the
-  answer, every step, the commands' errors, how it ended) to
+  answer, every step, what the commands printed, how it ended) to
   `~/.local/state/lodestar/logs/`; read `last.log` there afterwards.
 - **The repo is public.** Never commit secrets, even encrypted. Secrets live in
   Bitwarden and templates read them at apply time
   (`{{ bitwarden "item" "password" }}`). SSH keys are per machine and never synced.
 - Developing lodestar: `cd modules/lodestar/pkg && go test ./...`; the
   container test (`modules/lodestar/test/container.sh`, needs Docker) applies
-  a small host to a throwaway Arch container and checks every resource.
+  a small host to a throwaway Arch container and checks every resource;
+  `prompts.sh` beside it checks the password and the questions on a terminal.
 
 ## Home PC quirks (details in docs/decisions.md)
 

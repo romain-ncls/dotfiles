@@ -20,6 +20,16 @@ installing the home PC on 3 Oct 2026; the original install runbook is the
 - **Official Bitwarden CLI (`bw`) over `rbw`.** `rbw` is faster and has an
   agent, but it is third-party code handling the master password. lodestar
   runs `bw unlock` only when a template needs a secret.
+- **One sudo password per run, one stream per command** (hub #254, 22 Dec
+  2026). makepkg installs with `sudo -k pacman`, which ignores sudo's ticket and
+  leaves none: every local build asked again, 15 of wandersail's 27 prompts in
+  two weeks. lodestar gives it `PACMAN_AUTH=sudo`, for its own builds only: a
+  makepkg run by hand still asks. And with the commands' stderr piped to the log
+  and their stdout on the terminal (since 27 Oct), pacman's question could show
+  above its package list, up to half the time under sudo. Both now go through one
+  pseudo-terminal. `modules/lodestar/test/prompts.sh` checks the two. Not a
+  global or longer sudo ticket: other programs of the user, Claude's sessions
+  among them, could then use it.
 - **SSH keys per machine.** Nothing to restore on a new machine; a lost machine
   means revoking one key.
 

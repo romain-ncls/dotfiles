@@ -87,3 +87,30 @@ func TestSkeleton(t *testing.T) {
 		t.Error("a template without bitwarden is not secret")
 	}
 }
+
+// A run asks for the master password once, whatever the number of secrets.
+func TestUnlockOnce(t *testing.T) {
+	bin := t.TempDir()
+	bw := `#!/bin/sh
+case $1 in
+status) echo '{"status":"locked"}' ;;
+unlock) echo session ;;
+get) [ "$BW_SESSION" = session ] && echo "{\"login\":{\"password\":\"of $3\"}}" ;;
+esac
+`
+	if err := os.WriteFile(filepath.Join(bin, "bw"), []byte(bw), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+	t.Setenv("BW_SESSION", "")
+	asked := 0
+	b := &Bitwarden{Interactive: true, Asking: func() { asked++ }}
+	for _, item := range []string{"one", "two", "one"} {
+		if got, err := b.Secret(item, "password"); err != nil || got != "of "+item {
+			t.Errorf("%s: %q, %v", item, got, err)
+		}
+	}
+	if asked != 1 {
+		t.Errorf("asked %d times", asked)
+	}
+}

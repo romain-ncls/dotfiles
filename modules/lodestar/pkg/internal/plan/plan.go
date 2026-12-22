@@ -240,6 +240,12 @@ func (p *Plan) HasRoot() bool {
 	return slices.ContainsFunc(p.Actions, func(a *Action) bool { return a.Phase.Root() })
 }
 
+// NeedsSudo tells whether carrying out the plan as the user calls sudo: for
+// the root actions, or for the packages yay and makepkg install.
+func (p *Plan) NeedsSudo() bool {
+	return p.HasRoot() || slices.ContainsFunc(p.Actions, func(a *Action) bool { return a.Phase == PhaseAUR })
+}
+
 // Abs turns a repo target (/etc/… or ~/…) into an absolute path.
 func (p *Plan) Abs(target string) string {
 	if rest, ok := strings.CutPrefix(target, "~/"); ok {

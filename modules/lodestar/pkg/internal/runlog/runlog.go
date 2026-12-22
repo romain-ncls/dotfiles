@@ -28,15 +28,29 @@ const keep = 30
 type Log struct {
 	mu    sync.Mutex
 	f     *os.File
-	esc   int    // where Write is in an escape sequence: 0 outside, 1 after ESC, 2 in CSI
+	esc   escape // where Write is in an escape sequence
 	line  []byte // the line being written, held until its end
 	cr    bool   // the last byte was a carriage return
 	start time.Time
 }
 
+type escape int
+
+const (
+	outside   escape = iota
+	afterESC         // ESC
+	inCSI            // ESC [ … up to a letter: colours, cursor moves
+	inOSC            // ESC ] … up to BEL or ESC \: titles, and sudo's session marks
+	inOSCEnds        // the ESC of that ESC \
+)
+
 // question ends a line that waits for an answer typed on the terminal
-// (pacman's, yay's): the answer reaches the command, not the log.
-var question = regexp.MustCompile(`\[[Yy]/[Nn]\]\s*$`)
+// (pacman's, yay's, whose menus end with "==> "): the answer reaches the
+// command, not the log.
+var question = regexp.MustCompile(`(\[[Yy]/[Nn]\]|\(default=[^)]*\):|^==>)\s*$`)
+
+// progress is a pacman progress bar. What it was about is in Transactions.
+var progress = regexp.MustCompile(`\[[-#cCo ]*\]\s+\d+%\s*$`)
 
 // Open starts the log of a command (args: the command line after lodestar).
 func Open(home string, args []string) (*Log, error) {
@@ -98,7 +112,9 @@ func (l *Log) Path() string {
 
 // Write adds p without its escape sequences (colours, cursor moves). A line
 // redrawn after carriage returns (a progress bar) keeps only its last state,
-// and a question gets a line of its own.
+// pacman's progress bars are left out, and a question gets a line of its own.
+// It never fails: a full disk must not hide a command's output, which goes
+// through the same writer (Tee).
 func (l *Log) Write(p []byte) (int, error) {
 	if l == nil {
 		return len(p), nil
@@ -108,29 +124,49 @@ func (l *Log) Write(p []byte) (int, error) {
 	var out []byte
 	for _, b := range p {
 		switch {
-		case l.esc == 1 && b == '[':
-			l.esc = 2
+		case l.esc == afterESC && b == '[':
+			l.esc = inCSI
 			continue
-		case l.esc == 1:
-			l.esc = 0 // a two-byte sequence
+		case l.esc == afterESC && b == ']':
+			l.esc = inOSC
 			continue
-		case l.esc == 2:
-			if b >= 0x40 && b <= 0x7e {
-				l.esc = 0
+		case l.esc == afterESC:
+			if b < 0x20 || b > 0x2f { // ESC ( B, in makepkg's colours, has one more
+				l.esc = outside
 			}
 			continue
+		case l.esc == inCSI:
+			if b >= 0x40 && b <= 0x7e {
+				l.esc = outside
+				if strings.IndexByte("ABEFH", b) >= 0 { // to another line: pacman's parallel downloads
+					l.line = l.line[:0]
+				}
+			}
+			continue
+		case l.esc == inOSC:
+			if b == 0x07 {
+				l.esc = outside
+			} else if b == 0x1b {
+				l.esc = inOSCEnds
+			}
+			continue
+		case l.esc == inOSCEnds:
+			l.esc = outside
+			continue
 		case b == 0x1b:
-			l.esc = 1
+			l.esc = afterESC
 			continue
 		}
-		if l.cr && b != '\n' {
+		if l.cr && b != '\n' && b != '\r' {
 			l.line = l.line[:0] // redrawn
 		}
 		l.cr = b == '\r'
 		switch b {
 		case '\r':
 		case '\n':
-			out = append(append(out, l.line...), '\n')
+			if !progress.Match(l.line) {
+				out = append(append(out, l.line...), '\n')
+			}
 			l.line = l.line[:0]
 		default:
 			l.line = append(l.line, b)
@@ -140,9 +176,7 @@ func (l *Log) Write(p []byte) (int, error) {
 		out = append(append(out, bytes.TrimRight(l.line, " ")...), " (answered on the terminal)\n"...)
 		l.line = l.line[:0]
 	}
-	if _, err := l.f.Write(out); err != nil {
-		return 0, err
-	}
+	l.f.Write(out)
 	return len(p), nil
 }
 

@@ -20,6 +20,8 @@ var ErrLocked = errors.New("the Bitwarden vault is locked, and there is no termi
 type Bitwarden struct {
 	// Interactive allows asking for the master password on the terminal.
 	Interactive bool
+	// Asking, if set, is called before it asks.
+	Asking func()
 
 	session string
 	items   map[string]*bwItem
@@ -121,6 +123,9 @@ func (b *Bitwarden) unlock() error {
 	}
 	if !b.Interactive {
 		return ErrLocked
+	}
+	if b.Asking != nil {
+		b.Asking()
 	}
 	fmt.Fprintln(os.Stderr, "A template needs a Bitwarden secret.")
 	cmd := exec.Command("bw", "unlock", "--raw")

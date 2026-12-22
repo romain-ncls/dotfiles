@@ -4,7 +4,6 @@ package apply
 
 import (
 	"bytes"
-	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -25,15 +24,14 @@ import (
 
 // env is what executing an action needs to know about where it runs.
 type env struct {
-	user   string       // the configured user
-	repo   string       // the repo lodestar reads
-	home   string       // the user's home
-	root   string       // filesystem prefix, "" on a running system
-	st     *state.State // updated as actions succeed
-	out    io.Writer    // progress: the terminal and the log
-	cmdOut io.Writer    // the commands' stdout (out when nil)
-	errs   io.Writer    // the commands' errors, when not out
-	owner  *account     // owner of home files when running as root
+	user  string       // the configured user
+	repo  string       // the repo lodestar reads
+	home  string       // the user's home
+	root  string       // filesystem prefix, "" on a running system
+	st    *state.State // updated as actions succeed
+	out   io.Writer    // progress and the commands' output: the terminal and the log
+	term  *os.File     // the terminal behind out, if any
+	owner *account     // owner of home files when running as root
 }
 
 type account struct{ uid, gid int }
@@ -232,8 +230,8 @@ func (e *env) record(a *plan.Action) {
 
 func (e *env) run(args ...string) error {
 	cmd := exec.Command(args[0], args[1:]...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, cmp.Or(e.cmdOut, e.out), cmp.Or(e.errs, e.out)
-	if err := cmd.Run(); err != nil {
+	cmd.Stdin = os.Stdin
+	if err := runOn(cmd, e.term, e.out); err != nil {
 		return fmt.Errorf("%s: %w", strings.Join(args, " "), err)
 	}
 	return nil
@@ -245,17 +243,18 @@ func (e *env) run(args ...string) error {
 // apply doesn't refresh them itself: pacman -Sy without -u is a partial
 // upgrade.
 func (e *env) install(run func() error) error {
-	w := &notFound{w: e.out}
-	e.errs = w // stdout stays the terminal, for pacman's progress bars
-	defer func() { e.errs = nil }()
+	out := e.out
+	w := &notFound{w: out}
+	e.out = w
 	err := run()
+	e.out = out
 	if err != nil && w.seen {
 		return fmt.Errorf("%w\nthe package databases are older than the mirrors: run lodestar upgrade", err)
 	}
 	return err
 }
 
-// notFound passes a command's errors on, watching for pacman's "failed
+// notFound passes a command's output on, watching for pacman's "failed
 // retrieving file 'x.pkg.tar.zst' from mirror : The requested URL returned
 // error: 404". pacman translates its part of the line, but not the file name
 // or curl's part.

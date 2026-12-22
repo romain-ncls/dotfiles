@@ -76,6 +76,30 @@ func TestProgressAndQuestions(t *testing.T) {
 	}
 }
 
+// What pacman prints on a terminal: sudo's session marks, a list, bars it
+// redraws in place, several at once.
+func TestTerminalOutput(t *testing.T) {
+	l, err := Open(t.TempDir(), []string{"upgrade"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Fprint(l, "\033]3008;start=1;user=romain\033\\\033[?25lresolving dependencies...\r\n")
+	fmt.Fprint(l, "\r\nEnter a number (default=1): ")
+	fmt.Fprint(l, "==> ")
+	fmt.Fprint(l, ":: Proceed with installation? [Y/n] ")
+	fmt.Fprint(l, " core  10 KiB [###-----]  40%\r\n extra  1 MiB [--------]   0%\r\n")
+	fmt.Fprint(l, "\033[2F core  25 KiB [########] 100%\033[2E")
+	fmt.Fprint(l, "(1/1) upgrading foo  [####]  50%\r(1/1) upgrading foo  [########] 100%\r\r\n")
+	fmt.Fprint(l, "\033[1m\033[32m==>\033(B\033[m\033[1m done 100%\033(B\033[m\r\n\033]3008;end=1\007")
+	l.Close()
+
+	data, _ := os.ReadFile(l.Path())
+	want := "\n\nresolving dependencies...\n\nEnter a number (default=1): (answered on the terminal)\n==> (answered on the terminal)\n:: Proceed with installation? [Y/n] (answered on the terminal)\n==> done 100%\n"
+	if got := string(data); !strings.HasSuffix(got, want) {
+		t.Errorf("got:\n%q\nwant suffix:\n%q", got, want)
+	}
+}
+
 func TestTransactions(t *testing.T) {
 	pacman := filepath.Join(t.TempDir(), "pacman.log")
 	os.WriteFile(pacman, []byte(`[2026-10-30T09:05:00+0100] [ALPM] upgraded old (1-1 -> 2-1)

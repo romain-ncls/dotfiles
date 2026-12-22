@@ -16,6 +16,7 @@ import (
 
 	"github.com/romain-ncls/dotfiles/lodestar/internal/kdesnap"
 	"github.com/romain-ncls/dotfiles/lodestar/internal/plan"
+	"github.com/romain-ncls/dotfiles/lodestar/internal/pty"
 	"github.com/romain-ncls/dotfiles/lodestar/internal/runlog"
 	"github.com/romain-ncls/dotfiles/lodestar/internal/state"
 	"github.com/romain-ncls/dotfiles/lodestar/internal/ui"
@@ -52,14 +53,18 @@ type Output struct {
 // progress is where lodestar's own lines go: the terminal and the log.
 func (o Output) progress() io.Writer { return o.Log.Tee(o.Term) }
 
-// commandOut is the commands' stdout. On a terminal it is the terminal
-// itself, unlogged, for pacman's progress bars; their stderr, with the
-// errors, goes to the log too.
-func (o Output) commandOut() io.Writer {
-	if o.Log != nil && ui.IsTerminal(o.Term) {
-		return o.Term
+// Run runs a command whose output goes to the terminal and the log.
+func (o Output) Run(cmd *exec.Cmd) error { return runOn(cmd, o.Term, o.progress()) }
+
+// runOn runs a command with its stdout and stderr on out, in the order it
+// printed them: straight on the terminal when out is only that, through a
+// pseudo-terminal when out also goes to the log.
+func runOn(cmd *exec.Cmd, term *os.File, out io.Writer) error {
+	if _, file := out.(*os.File); !file && term != nil && ui.IsTerminal(term) {
+		return pty.Run(cmd, term, out)
 	}
-	return o.progress()
+	cmd.Stdout, cmd.Stderr = out, out
+	return cmd.Run()
 }
 
 // Apply carries out the plan.
@@ -69,7 +74,7 @@ func Apply(p *plan.Plan, o Output) error {
 		byPhase[a.Phase] = append(byPhase[a.Phase], a)
 	}
 
-	if p.HasRoot() && os.Geteuid() != 0 {
+	if p.NeedsSudo() && os.Geteuid() != 0 {
 		stop, err := HoldSudo(o.Log)
 		if err != nil {
 			return err
@@ -112,7 +117,7 @@ func runUser(p *plan.Plan, actions []*plan.Action, o Output, snapshot bool) erro
 	if err != nil {
 		return err
 	}
-	e := &env{root: p.Root, user: p.User, repo: p.Repo, home: p.Home, st: st, out: o.progress(), cmdOut: o.commandOut()}
+	e := &env{root: p.Root, user: p.User, repo: p.Repo, home: p.Home, st: st, out: o.progress(), term: o.Term}
 	if os.Geteuid() == 0 { // install, or a container: home files go to the user
 		u, err := user.Lookup(p.User)
 		if err != nil {
@@ -256,7 +261,7 @@ func rootRun(req request, o Output) (*result, error) {
 	if err != nil {
 		return res, err
 	}
-	e := &env{root: req.Root, repo: req.Repo, user: req.User, home: req.Home, st: st, out: out, cmdOut: o.commandOut()}
+	e := &env{root: req.Root, repo: req.Repo, user: req.User, home: req.Home, st: st, out: out, term: o.Term}
 	runErr := runAll(e, req.Actions)
 	if len(req.Actions) > 0 {
 		if err := st.Save(path); err != nil {

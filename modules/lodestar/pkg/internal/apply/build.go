@@ -14,7 +14,13 @@ import (
 // asUser runs a command as the configured user. When lodestar itself runs
 // as root (install, a container), it goes through runuser, with a temporary
 // passwordless sudo rule for commands that call sudo (makepkg -i, yay).
+//
+// Those get PACMAN_AUTH: without it makepkg installs with sudo -k, which
+// ignores the ticket HoldSudo keeps, and asks for the password at each build.
 func (e *env) asUser(needsSudo bool, args ...string) error {
+	if needsSudo {
+		args = append([]string{"env", "PACMAN_AUTH=sudo"}, args...)
+	}
 	if os.Geteuid() != 0 {
 		return e.run(args...)
 	}

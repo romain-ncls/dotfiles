@@ -9,6 +9,8 @@ import (
 	"os"
 	"strings"
 
+	"golang.org/x/sys/unix"
+
 	"github.com/romain-ncls/dotfiles/lodestar/internal/drift"
 	"github.com/romain-ncls/dotfiles/lodestar/internal/plan"
 )
@@ -256,6 +258,9 @@ func Confirm(question string) bool {
 		return false
 	}
 	defer tty.Close()
+	// Drop what was typed before the question, as pacman does: a stray
+	// Enter during a long build isn't a no.
+	unix.IoctlSetInt(int(tty.Fd()), unix.TCFLSH, unix.TCIFLUSH)
 	fmt.Fprintf(tty, "%s [y/N] ", question)
 	answer, _ := bufio.NewReader(tty).ReadString('\n')
 	answer = strings.ToLower(strings.TrimSpace(answer))

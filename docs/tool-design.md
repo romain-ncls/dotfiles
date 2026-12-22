@@ -480,14 +480,18 @@ the fish abbr `lds`, so `lds plan` expands to `lodestar plan`.
 
 1. **Plan, as you.** lodestar loads the config, reads the machine, computes the
    plan and shows it. `plan` stops here.
-2. **Password, once.** lodestar runs `sudo -v` (unless the ticket is still
-   valid) and keeps it alive for the run. `upgrade` does it before yay, so
-   yay, makepkg and the apply after it all use that one ticket.
+2. **Password, once.** When something needs root, or a package is built and
+   installed, lodestar runs `sudo -v` (unless the ticket is still valid) and
+   keeps it alive for the run. `upgrade` does it before yay, so yay, makepkg
+   and the apply after it all use that one ticket. A command run right after,
+   on the same terminal, uses it too.
 3. **Pre-snapshot** with snapper.
 4. **Repo packages, as root** (`pacman -S --needed`). Packages come before
    files, so pacman never finds an unowned file in its way.
 5. **AUR and local packages, as you.** yay builds the AUR packages and makepkg
-   the changed local ones. Installing them uses the cached sudo.
+   the changed local ones. Installing them uses the cached sudo: makepkg
+   gets `PACMAN_AUTH=sudo`, because on its own it runs `sudo -k`, which
+   ignores the ticket and asks at every build.
 6. **System config, as root:** system files, units, user and groups, firewall,
    `limine.conf`, then the follow-ups.
 7. **Post-snapshot** with snapper.
@@ -500,10 +504,16 @@ stays yours.
 
 Every `apply`, `upgrade` and `prune` writes a log in
 `~/.local/state/lodestar/logs/` (`last.log` is the newest; 30 are kept): the
-plan, the answer, each step, the commands' errors (their normal output stays
-on the terminal, for pacman's progress bars), whether sudo asked for the
-password, and how it ended. The root process appends to the same file. So
-Claude reads what happened without the run being piped anywhere.
+plan, the answer, each step, what the commands printed (without pacman's
+progress bars), whether sudo or Bitwarden asked for a password, and how it
+ended. The root process appends to the same file. So Claude reads what
+happened without the run being piped anywhere.
+
+The commands print on a pseudo-terminal, which lodestar copies to the terminal
+and the log: colours and progress bars stay, and a question comes after the
+list it is about, though pacman prints one on stderr and the other on stdout.
+It isn't their controlling terminal, so sudo still finds the ticket of the
+real one, where answers are typed.
 
 ## 8. State and removal
 
