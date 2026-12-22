@@ -394,6 +394,21 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   the default (1–20, rounded down without acceleration). `/scroll-speed`
   changes it and writes it into the live `settings.json`, so copy the value
   back here afterwards.
+- **Always the latest Opus at xhigh** (`model: "opus"`,
+  `env.CLAUDE_CODE_EFFORT_LEVEL: "xhigh"`, 22 Dec 2026, the user's choice).
+  Claude Code 2.1.354 moved `opus` to Opus 5.6, and sessions fell back to
+  medium: from Opus 5.5 on, a top-level `effortLevel` in the user's settings
+  is ignored, and a level saved under `modelSettings` holds for that one
+  version only, so each new Opus starts at medium again. The variable holds
+  for every model, and wins over `--effort`, `/effort`, saved levels and the
+  `effort` of skills and agents: to run a session lower, change it here.
+  `opus` is the newest Opus the installed Claude Code knows; subagents take
+  the session's model (a few built-in helpers, like web-fetch, stay on
+  Haiku). Checked on 2.1.355 against a local fake API that logs each
+  request's model and effort, with a made-up Opus 5.7 too. A
+  `modelSettings.opus` entry also worked and leaves `/effort` usable, but
+  the docs don't mention aliases there. The hub's agents already get
+  `--model opus --effort xhigh` from its runner (hub #248).
 - **Session transcripts go after 30 days, Claude Code's default**
   (`cleanupPeriodDays` left unset, 11 Dec 2026). The user never reopens old
   sessions, and what they hold is kept elsewhere: the work in each project's
