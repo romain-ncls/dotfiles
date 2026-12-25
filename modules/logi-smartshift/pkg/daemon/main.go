@@ -5,7 +5,8 @@
 // D-Bus. The daemon picks the matching profile in /etc/logi-smartshift.toml
 // and sends one HID++ command (feature 0x2111, SmartShift enhanced) to every
 // Logitech mouse on /dev/hidraw*. It never touches wheel events or the wheel
-// resolution, so the kernel's hi-res smooth scrolling is left alone.
+// resolution, so the kernel's hi-res smooth scrolling is left alone. A mouse on
+// a Logi Bolt receiver is spoken to through the receiver.
 //
 // Usage:
 //
@@ -64,9 +65,10 @@ func profileFor(class, desktop string) (string, Profile) {
 }
 
 type daemon struct {
-	mu      sync.Mutex
-	mice    map[string]*Mouse
-	profile *Profile
+	mu        sync.Mutex
+	mice      map[string]*Mouse
+	receivers map[string]bool // Bolt receivers being watched, by node
+	profile   *Profile
 }
 
 func (d *daemon) apply(m *Mouse) {
@@ -81,10 +83,16 @@ func (d *daemon) apply(m *Mouse) {
 func (d *daemon) rescan() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	for node, bolt := range hidppNodes() {
+		if bolt && !d.receivers[node] {
+			d.receivers[node] = true
+			go d.watchReceiver(node)
+		}
+	}
 	for _, m := range findMice(d.mice) {
-		log.Printf("%s: SmartShift mouse found", m.node)
+		log.Printf("%s: SmartShift mouse found", m.name)
 		status, _ := m.feature(featDeviceStatus)
-		d.mice[m.node] = m
+		d.mice[m.name] = m
 		d.apply(m)
 		go d.watch(m, status)
 	}
@@ -103,12 +111,53 @@ func (d *daemon) watch(m *Mouse, status byte) {
 				d.mu.Unlock()
 			}
 		case <-m.gone:
-			log.Printf("%s: gone", m.node)
+			log.Printf("%s: gone", m.name)
 			d.mu.Lock()
-			delete(d.mice, m.node)
+			if d.mice[m.name] == m {
+				delete(d.mice, m.name)
+			}
 			d.mu.Unlock()
 			m.Close()
 			return
+		}
+	}
+}
+
+// watchReceiver drops a Bolt receiver's mouse when it goes away and finds it
+// again when it's back: the receiver's node stays, so nothing in /dev says so.
+func (d *daemon) watchReceiver(node string) {
+	defer func() {
+		d.mu.Lock()
+		delete(d.receivers, node)
+		d.mu.Unlock()
+	}()
+	f, err := os.OpenFile(node, os.O_RDWR, 0)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	// Have the receiver report its devices' links (register 0x00, wireless
+	// notifications); it forgets this when unplugged.
+	if _, err := f.Write([]byte{0x10, 0xFF, 0x80, 0x00, 0x00, 0x01, 0x00}); err != nil {
+		log.Printf("%s: %v", node, err)
+	}
+	buf := make([]byte, 64)
+	for {
+		n, err := f.Read(buf)
+		if err != nil {
+			return
+		}
+		slot, up, ok := linkReport(buf[:n])
+		if !ok {
+			continue
+		}
+		d.mu.Lock()
+		if m := d.mice[mouseName(node, slot)]; m != nil {
+			m.Close() // watch forgets it
+		}
+		d.mu.Unlock()
+		if up {
+			time.AfterFunc(500*time.Millisecond, d.rescan)
 		}
 	}
 }
@@ -162,7 +211,7 @@ func runDaemon() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	d := &daemon{mice: map[string]*Mouse{}}
+	d := &daemon{mice: map[string]*Mouse{}, receivers: map[string]bool{}}
 	if err := conn.Export(d, objectPath, busName); err != nil {
 		log.Fatal(err)
 	}
@@ -225,7 +274,7 @@ func status() {
 			continue
 		}
 		name := map[byte]string{1: "free-spin", 2: "ratchet"}[mode]
-		fmt.Printf("%s: wheel %s, auto-disengage threshold %d, force %d\n", m.node, name, threshold, force)
+		fmt.Printf("%s: wheel %s, auto-disengage threshold %d, force %d\n", m.name, name, threshold, force)
 	}
 }
 

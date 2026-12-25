@@ -306,6 +306,18 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   that Options+ wrote for 88. Solaar and logiops only expose the raw threshold.
 - **New hidraw nodes are watched with inotify on `/dev`**: switching the mouse
   back to this PC recreates its node, and polling made the profile arrive late.
+- **Logi Bolt receiver (`046d:c548`): spoken to directly, slot by slot**
+  (2026-12-25, menadion's MX Anywhere 3S). The kernel has no driver for it:
+  support was applied for 7.3 and reverted before the release (3fabd8ec206b),
+  because the receiver doesn't say which mouse a wheel event comes from, so
+  two mice in different wheel modes scroll far too fast or too slow. Its mice
+  come out as one generic "Logitech USB Receiver Mouse": no hi-res scrolling
+  and no battery level. The daemon finds them at indexes 1 to 6 of the
+  receiver's node and follows its link reports (0x41), since that node stays
+  when a mouse leaves. If the kernel's driver comes back, the mice get their
+  own nodes and the slots are left alone.
+- **3 s for an answer**: an idle mouse on Bolt listens every half second or
+  so; with 1 s, one read in a dozen or so timed out.
 
 ## Bluetooth (work laptop)
 

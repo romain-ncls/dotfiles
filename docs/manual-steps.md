@@ -85,6 +85,20 @@ in `/var/lib/bluetooth` and the Windows registry, never in this repo. A
 Logitech device gets a different address on each channel, so an old Arch-only
 pairing on another channel is a separate entry: `bluetoothctl remove <addr>`.
 
+### Pair a mouse with the Logi Bolt receiver (MX Anywhere 3S on channel 1)
+The receiver keeps the pairing, so it works in both OSes and on any PC. Solaar
+does it from a throwaway folder; it isn't installed, because its app changes
+the wheel's settings (docs/decisions.md). In a terminal:
+```sh
+python -m venv --system-site-packages /tmp/solaar
+/tmp/solaar/bin/pip install solaar
+/tmp/solaar/bin/solaar pair "Bolt Receiver"
+```
+Pick the channel with the button under the mouse, hold it 3 s until the light
+blinks fast, then click the left/right sequence the command prints, and both
+buttons together. Scrolling isn't smooth over Bolt on Linux
+(docs/decisions.md); Bluetooth is.
+
 ### Windows boot logo
 If the Windows boot animation looks stretched, from an elevated prompt:
 `bcdedit /set {globalsettings} highestmode on`.
