@@ -33,6 +33,10 @@ modules:
 # is written in Go and developed here too. The rest of dev is the work laptop's.
 packages:
   - go
+  # The PS5 controller (DualSense): the kernel drives it on its own; these
+  # udev rules open its raw HID device to games, which SDL and Steam use for
+  # rumble, triggers, gyro and light. The steam package brings them too.
+  - steam-devices
 
 # qBittorrent's web UI (turned on in the app: docs/manual-steps.md), for qui
 # on the homelab, which shows this PC's downloads beside the phone's (hub
