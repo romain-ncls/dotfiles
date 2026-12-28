@@ -5,7 +5,7 @@
 # (docs/decisions.md). `blackout now` (blackout.desktop: the panel's button
 # next to the launcher, its icon from nalthis) blacks them out at once,
 # `blackout off` brings them back and `blackout toggle` does either; the phone
-# has the first two (modules/kdeconnect/commands.json). The
+# has all three (modules/kdeconnect/commands.json). The
 # host's other half: `panel_hiding: autohide`.
 user-services:
   - blackout.service

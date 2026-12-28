@@ -232,11 +232,10 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   first input after a second without any (an input idle notification,
   which inhibitors don't hold back), so the click itself doesn't end it.
 - **The phone blacks the screen out and brings it back** (KDE Connect's "Run
-  commands": `blackout now`, `blackout off`). A command from the phone isn't
+  commands": `blackout now`, `off` and `toggle`). A command from the phone isn't
   input, so nothing ended the black but the mouse or a key. `off` also ends
   the idle black, and starts the 5 minutes again: KWin sends the idle event
   once until the next input, so the screen would otherwise stay on for good.
-  `blackout toggle` does either, for a single button.
 - **KDE Connect's commands are in `modules/kdeconnect/commands.json`**, set by
   a hook (`phone-commands`), not `kde:` keys: the file sits in a folder named
   after the phone's id, in Qt's format, not KConfig's. It skips a command

@@ -6,5 +6,9 @@
   "89778f54_d717_4551_ac9e_41dc9b1ea2ba": {
     "name": "Blackout off",
     "command": "blackout off"
+  },
+  "16d8cd11_0c22_4427_a139_de9f2c4e347c": {
+    "name": "Blackout toggle",
+    "command": "blackout toggle"
   }
 }
