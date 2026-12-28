@@ -231,6 +231,17 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   nalthis). It sends SIGUSR1 to the service. The screen comes back on the
   first input after a second without any (an input idle notification,
   which inhibitors don't hold back), so the click itself doesn't end it.
+- **The phone blacks the screen out and brings it back** (KDE Connect's "Run
+  commands": `blackout now`, `blackout off`). A command from the phone isn't
+  input, so nothing ended the black but the mouse or a key. `off` also ends
+  the idle black, and starts the 5 minutes again: KWin sends the idle event
+  once until the next input, so the screen would otherwise stay on for good.
+  `blackout toggle` does either, for a single button.
+- **KDE Connect's commands are in `modules/kdeconnect/commands.json`**, set by
+  a hook (`phone-commands`), not `kde:` keys: the file sits in a folder named
+  after the phone's id, in Qt's format, not KConfig's. It skips a command
+  whose program isn't installed (wandersail has no blackout) and keeps the
+  ones added by hand on the machine.
 - **The taskbar auto-hides on menadion** (`panel_hiding: autohide` in its
   vars, read by `modules/panel/build-panel`); wandersail's stays.
 - **4K 120 Hz needs the TV's "HDMI Ultra HD Deep Colour" on for the PC's

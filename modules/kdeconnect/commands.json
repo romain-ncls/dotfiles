@@ -1,0 +1,10 @@
+{
+  "7e88ae54_0074_4044_af66_dc72d00f73f2": {
+    "name": "Blackout",
+    "command": "blackout now"
+  },
+  "89778f54_d717_4551_ac9e_41dc9b1ea2ba": {
+    "name": "Blackout off",
+    "command": "blackout off"
+  }
+}

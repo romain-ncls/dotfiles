@@ -1,10 +1,16 @@
-# Phone link.
+# Phone link. commands.json holds the commands the phone can run here (KDE
+# Connect's "Run commands"); a new one takes any new id (a UUID, with _ for -).
 packages:
   - kdeconnect
   - sshfs # browse the phone's files
+  - jq # phone-commands
 
 firewall:
   tcp:
     - 1714-1764
   udp:
     - 1714-1764
+
+hooks:
+  - run: phone-commands
+    when: always # a phone may be paired after the apply; it writes only a change

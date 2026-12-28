@@ -1,0 +1,44 @@
+#!/bin/bash
+# Gives every paired device the commands of commands.json (KDE Connect's "Run
+# commands"), the ones whose program is installed here. They replace the
+# device's commands with the same id; commands added by hand stay.
+# KDE Connect keeps them per device, as JSON in a QSettings byte array: one
+# line, its backslashes, quotes and non-ASCII bytes escaped. jq -a writes only
+# ASCII, which leaves the first two.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+ours=$(jq -c . commands.json)
+while read -r id program; do
+	command -v "$program" >/dev/null || ours=$(jq -c --arg id "$id" 'del(.[$id])' <<<"$ours")
+done < <(jq -r 'to_entries[] | "\(.key) \(.value.command | split(" ")[0])"' commands.json)
+[[ $ours != '{}' ]] || exit 0
+
+for device in "${XDG_CONFIG_HOME:-$HOME/.config}"/kdeconnect/*/; do
+	[[ -d $device ]] || continue # nothing paired yet
+	file=${device}kdeconnect_runcommand/config
+	line=$(grep -m1 '^commands=' "$file" 2>/dev/null || true)
+	now='{}'
+	if [[ $line ]]; then
+		if [[ $line != 'commands="@ByteArray('*')"' ]]; then
+			echo "phone-commands: can't read the commands in $file" >&2
+			exit 1
+		fi
+		now=${line#'commands="@ByteArray('}
+		now=${now%')"'}
+		now=$(printf %b "${now//\\\"/\"}") # \", then \\ and \xHH (accents)
+	fi
+	new=$(jq -acS --argjson ours "$ours" '. + $ours' <<<"$now")
+	[[ $new != "$(jq -acS . <<<"$now")" ]] || continue
+
+	mkdir -p "${file%/*}"
+	{
+		echo '[General]'
+		printf 'commands="@ByteArray(%s)"\n' "$(sed 's/[\\"]/\\&/g' <<<"$new")"
+		grep -v -e '^commands=' -e '^\[General\]$' "$file" 2>/dev/null || true
+	} >"$file.new"
+	mv "$file.new" "$file"
+	# KDE Connect reads the file again and sends the phone its new list
+	busctl --user emit "/kdeconnect/$(basename "$device")/kdeconnect_runcommand" \
+		org.kde.kdeconnect.config configChanged 2>/dev/null || true
+done

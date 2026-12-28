@@ -17,7 +17,9 @@
 // `blackout now` (the panel's button) blacks the screens out at once: it
 // sends SIGUSR1 to the service. The screens come back on the first input
 // after a second without any, so the click or the shortcut's keys don't
-// count; video playing doesn't hold that back.
+// count; video playing doesn't hold that back. `blackout off` brings them
+// back with no input, for a phone (KDE Connect), and `blackout toggle` does
+// one or the other.
 package main
 
 import (
@@ -41,12 +43,24 @@ const (
 	settle               = time.Second   // on demand: the input that ends it comes after this much calm
 )
 
+// commands are what a running service is told, each by its signal.
+var commands = map[string]syscall.Signal{
+	"now":    syscall.SIGUSR1,
+	"off":    syscall.SIGUSR2,
+	"toggle": syscall.Signal(35), // SIGRTMIN+1: Go keeps 32 to 34 for the C library
+}
+
 func main() {
 	idle := flag.Duration("idle", 5*time.Minute, "time without input before the screens go black")
 	flag.Parse()
 	log.SetFlags(0)
-	if flag.Arg(0) == "now" {
-		cmd := exec.Command("systemctl", "--user", "kill", "--signal=SIGUSR1", "--kill-whom=main", "blackout.service")
+	if flag.NArg() > 0 {
+		sig, ok := commands[flag.Arg(0)]
+		if !ok || flag.NArg() > 1 {
+			flag.Usage()
+			os.Exit(2)
+		}
+		cmd := exec.Command("systemctl", "--user", "kill", fmt.Sprintf("--signal=%d", int(sig)), "--kill-whom=main", "blackout.service")
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		if err := cmd.Run(); err != nil {
 			os.Exit(1)
@@ -79,8 +93,10 @@ type app struct {
 	black                                                      uint32             // the black wl_buffer
 	outputs                                                    map[uint32]*output // by global name
 
-	idle      bool // no input for the timeout, and no Wayland inhibitor
-	inhibited bool // PowerDevil holds a "keep the screen on" inhibition
+	timeout   time.Duration
+	idleNote  uint32 // the idle notification for the timeout
+	idle      bool   // no input for the timeout, and no Wayland inhibitor
+	inhibited bool   // PowerDevil holds a "keep the screen on" inhibition
 
 	onDemand      bool   // black since `blackout now`, until the next input
 	demandNote    uint32 // its input idle notification
@@ -92,7 +108,7 @@ func run(timeout time.Duration) error {
 	if err != nil {
 		return err
 	}
-	a := &app{w: w, outputs: map[uint32]*output{}}
+	a := &app{w: w, outputs: map[uint32]*output{}, timeout: timeout}
 	a.registry = w.newID(a.registryEvent)
 	w.req(displayID, 1, a.registry) // get_registry
 	if err := w.roundtrip(); err != nil {
@@ -112,8 +128,7 @@ func run(timeout time.Duration) error {
 	}
 	a.black = w.newID(nil)
 	w.req(a.pixels, 1, a.black, uint32(0), uint32(0), uint32(0), uint32(math.MaxUint32)) // create_u32_rgba_buffer: opaque black
-	// get_idle_notification follows idle inhibitors (get_input_idle_notification wouldn't)
-	w.req(a.notifier, 1, w.newID(a.idleEvent), uint32(timeout.Milliseconds()), a.seat)
+	a.watchIdle()
 	if err := w.roundtrip(); err != nil {
 		return err
 	}
@@ -130,7 +145,9 @@ func run(timeout time.Duration) error {
 		}
 	}()
 	demands := make(chan os.Signal, 1)
-	signal.Notify(demands, syscall.SIGUSR1)
+	for _, sig := range commands {
+		signal.Notify(demands, sig)
+	}
 	inhibitions := make(chan bool, 1)
 	if err := watchInhibitions(inhibitions); err != nil {
 		log.Printf("PowerDevil's inhibitions aren't followed: %v", err)
@@ -147,8 +164,8 @@ func run(timeout time.Duration) error {
 		case on := <-inhibitions:
 			a.inhibited = on
 			a.update()
-		case <-demands:
-			a.blackNow()
+		case sig := <-demands:
+			a.demand(sig)
 		}
 		if w.err != nil {
 			return w.err
@@ -231,6 +248,13 @@ func (a *app) pointerEvent(op uint16, m *args) {
 	}
 }
 
+// watchIdle asks for the idle event, the whole timeout from now.
+func (a *app) watchIdle() {
+	a.idleNote = a.w.newID(a.idleEvent)
+	// get_idle_notification follows idle inhibitors (get_input_idle_notification wouldn't)
+	a.w.req(a.notifier, 1, a.idleNote, uint32(a.timeout.Milliseconds()), a.seat)
+}
+
 func (a *app) idleEvent(op uint16, _ *args) {
 	switch op {
 	case 0: // idled
@@ -238,6 +262,30 @@ func (a *app) idleEvent(op uint16, _ *args) {
 	case 1: // resumed
 		a.idle = false
 	}
+	a.update()
+}
+
+// demand does what a command asks.
+func (a *app) demand(sig os.Signal) {
+	switch {
+	case sig == commands["now"], sig == commands["toggle"] && !a.wantBlack():
+		a.blackNow()
+	default:
+		a.off()
+	}
+}
+
+// off brings the screens back with no input, whatever made them black. The
+// idle timeout starts again: with no input to end the current idle, its
+// notification would never fire again and the screens would stay on.
+func (a *app) off() {
+	if !a.wantBlack() {
+		return
+	}
+	a.endDemand()
+	a.w.destroy(a.idleNote, 0)
+	a.idle = false
+	a.watchIdle()
 	a.update()
 }
 
@@ -265,15 +313,26 @@ func (a *app) demandEvent(op uint16, _ *args) {
 		if !a.demandSettled {
 			return
 		}
-		a.w.destroy(a.demandNote, 0)
-		a.onDemand, a.demandNote = false, 0
+		a.endDemand()
 		a.update()
 	}
 }
 
+func (a *app) endDemand() {
+	if a.onDemand {
+		a.w.destroy(a.demandNote, 0)
+		a.onDemand, a.demandNote = false, 0
+	}
+}
+
+// wantBlack tells whether the screens should be black.
+func (a *app) wantBlack() bool {
+	return a.idle && !a.inhibited || a.onDemand
+}
+
 // update covers or uncovers the outputs to match the state.
 func (a *app) update() {
-	black := a.idle && !a.inhibited || a.onDemand
+	black := a.wantBlack()
 	changed := false
 	for _, o := range a.outputs {
 		switch {
@@ -347,7 +406,7 @@ func (a *app) uncover(o *output) {
 
 func init() {
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: blackout [-idle 5m]\n       blackout now\n\nCovers every screen in black after the idle time without input,\nor at once (now: tells the running service).\n")
+		fmt.Fprintf(os.Stderr, "usage: blackout [-idle 5m]\n       blackout now|off|toggle\n\nCovers every screen in black after the idle time without input.\nnow, off and toggle tell the running service to cover them at once,\nto bring them back, or whichever applies.\n")
 		flag.PrintDefaults()
 	}
 }
