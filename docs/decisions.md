@@ -603,6 +603,21 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   it was set aside because a policy makes Brave say it's managed by an
   organization, but mutectl's policy already does.)
 
+## koma in Brave, put in fullscreen from the phone (home PC)
+
+- **What it is for**: hion, the user's remote, has a fullscreen button for an
+  open koma. A page only enters fullscreen from a click or a key in it, unless
+  the browser allows its site to: Chromium's "Automatic full screen"
+  permission (hub #452, koma's `docs/remote.md`). Checked in Brave 1.101 with
+  a throwaway profile, 2026-12-28.
+- **Written in Brave's preferences** (`json:` in menadion's host file,
+  `brave-preferences.json`), with Brave closed: its settings page lists that
+  permission's sites but has no button to add one. Once there, it shows in the
+  site's own settings and can be changed there, at once.
+- **Not the `AutomaticFullscreenAllowedForUrls` policy**, which works too and
+  without closing Brave: menadion has no Brave policy, and one makes Brave say
+  it's managed by an organization.
+
 ## Num Lock (numlock module)
 
 - **Plymouth's LUKS prompt**: since version 22 Plymouth reads keyboards

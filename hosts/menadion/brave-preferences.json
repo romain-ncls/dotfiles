@@ -1,0 +1,9 @@
+{
+  "profile": {
+    "content_settings": {
+      "exceptions": {
+        "automatic_fullscreen": { "https://koma.romainncls.dev:443,*": { "setting": 1 } }
+      }
+    }
+  }
+}
