@@ -83,11 +83,6 @@ json:
   # Sizes for the 4K TV, on top of the readest module's settings.
   - path: ~/.config/com.bilingify.readest/settings.json
     merge: readest.json
-  # koma's site may enter fullscreen by itself: hion's remote has a button for
-  # it, and a page otherwise needs a click on the PC (docs/decisions.md).
-  - path: ~/.config/BraveSoftware/Brave-Browser/Default/Preferences
-    merge: brave-preferences.json
-    unless-running: brave # Brave rewrites its preferences on exit
 
 brave:
   flags:
