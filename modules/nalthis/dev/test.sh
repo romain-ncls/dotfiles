@@ -32,7 +32,7 @@ while [[ $1 == --* ]]; do
 done
 
 rm -rf "$work"
-mkdir -p "$work/data/color-schemes" "$work/config"
+mkdir -p "$work/data/color-schemes" "$work/config" "$work/state"
 (cd "$module/pkg" && go build -o "$work-bin/nalthis" .)
 "$work-bin/nalthis" colors Nalthis $knobs > "$work/data/color-schemes/Nalthis.colors"
 "$work-bin/nalthis" konsole "$work/data/konsole" $knobs # and a profile using it, for konsole --profile Nalthis
@@ -60,7 +60,9 @@ if [[ -n $decoration ]]; then
     "$module/pkg/decoration/build.sh" "$work-bin/plugins" > /dev/null
     cp "$HOME/.config/kwinrc" "$HOME/.config/breezerc" "$work/config/" # breezerc: the window exceptions
     kwriteconfig6 --file "$work/config/kwinrc" --group org.kde.kdecoration2 --key library org.kde.nalthis
-    kwin_env=(env XDG_CONFIG_HOME="$work/config" QT_PLUGIN_PATH="$work-bin/plugins")
+    # Its own state folder too: with only the config its own, KWin renumbers the
+    # live session's shortcuts (docs/decisions.md, Desktop).
+    kwin_env=(env XDG_CONFIG_HOME="$work/config" XDG_STATE_HOME="$work/state" QT_PLUGIN_PATH="$work-bin/plugins")
 fi
 
 inner="$work/inner.sh"

@@ -111,6 +111,17 @@ installing the home PC on 3 Oct 2026; the original install runbook is the
   `flatpak-kcm` (which needs `flatpak`), and listing its other dependencies by
   hand would miss components added by later Plasma releases.
   `plasma-meta-deflatpak` (AUR) still depends on `discover`.
+- **A key two actions claim goes to the one registered first**, and Plasma
+  itself claims some of ours: Meta+A for its activity switcher ("next
+  activity"), Meta+Ctrl+Shift+PgUp for "move active task to left". KWin's
+  shortcuts won until December 28, 2026, when tests with an offscreen KWin
+  (`kwin_wayland --virtual`) had their own `XDG_CONFIG_HOME` but not their own
+  `XDG_STATE_HOME`: each run gave every KWin action a new, later number in the
+  real `~/.local/state/kglobalshortcutsstaterc`, and from the next login
+  Meta+A showed the activities. The kde module now turns those two Plasma
+  actions off, so the order no longer matters. An offscreen KWin needs both
+  folders of its own; `--no-global-shortcuts` doesn't prevent it (tried). To
+  see who claims a key: `getGlobalShortcutsByKey` on `org.kde.kglobalaccel`.
 
 ## DNS
 

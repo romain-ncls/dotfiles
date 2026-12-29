@@ -90,6 +90,10 @@ shortcuts:
   # Plasma
   - {component: plasmashell, action: activate application launcher, keys: []}
   - {component: plasmashell, action: manage activities, keys: Meta+W}
+  # Off: Plasma puts them on keys declared above (Meta+A, Meta+Ctrl+Shift+PgUp;
+  # docs/decisions.md, Desktop)
+  - {component: plasmashell, action: next activity, keys: []}
+  - {component: plasmashell, action: move active task to left, keys: []}
   - {component: plasmashell, action: previous activity, keys: Meta+Shift+A}
   - {component: plasmashell, action: stop current activity, keys: []}
 
