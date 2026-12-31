@@ -480,6 +480,9 @@ json:
     unless-running: readest       # Readest writes the file again when it closes
 ```
 
+If a declared key has the value `null`, lodestar removes the key from the
+file. Thus a host can remove a key that a module adds to the same file.
+
 ### 4.8 Hooks
 
 A hook runs a script. Use a hook only for a task that is not a file or a key.

@@ -85,6 +85,13 @@ files:
     mode: 0600
     then: nmcli connection reload
 
+# The hub's MCP server only in the hub's repos, never in work sessions: the
+# claude module's user-scope entry goes (null), and each repo the hub has on
+# this laptop gets its own. A new one there: add it to claude.json too.
+json:
+  - path: ~/.claude.json
+    merge: claude.json
+
 packages:
   - qt6-webengine # the HTML wallpaper plugin
   - spectacle

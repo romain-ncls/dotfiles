@@ -16,7 +16,7 @@ cp -a /repo-src /repo
 useradd -m -s /bin/bash romain
 runuser -u romain -- mkdir -p /home/romain/.config/app
 runuser -u romain -- sh -c "printf '[Common]\nShadowSize=2\n\n[Windeco Exception 0]\nExceptionPattern=konsole\n' >/home/romain/.config/breezerc"
-runuser -u romain -- sh -c "printf '{\"keep\": 1, \"reader\": {\"font\": \"Lato\", \"margin\": 10}}\n' >/home/romain/.config/app/settings.json"
+runuser -u romain -- sh -c "printf '{\"keep\": 1, \"old\": {\"hub\": 1, \"own\": null}, \"reader\": {\"font\": \"Lato\", \"margin\": 10}}\n' >/home/romain/.config/app/settings.json"
 ln -sf /usr/share/zoneinfo/UTC /etc/localtime   # a file no package owns, replaced then given back
 orig_localtime=$(readlink /etc/localtime)
 
@@ -68,8 +68,8 @@ grep -A1 'net.local.lodestar-mute.desktop' $cfg/kglobalshortcutsrc | grep -qx '_
 grep -qx 'Window Maximize=Meta+Up,none,Window Maximize' $cfg/kglobalshortcutsrc || fail "action shortcut: $(cat $cfg/kglobalshortcutsrc)"
 ok "shortcuts: command and action"
 s=$cfg/app/settings.json
-[[ $(jq -c . $s) == '{"keep":1,"reader":{"font":"Literata","margin":10,"size":40},"theme":"contrast"}' ]] || fail "json: $(jq -c . $s)"
-ok "JSON keys merged, others kept"
+[[ $(jq -c . $s) == '{"keep":1,"old":{"own":null},"reader":{"font":"Literata","margin":10,"size":40},"theme":"contrast"}' ]] || fail "json: $(jq -c . $s)"
+ok "JSON keys merged, a null one removed, others kept"
 [[ $(cat /home/romain/hook-ran) == romain && $(cat /root/root-hook-ran) == root ]] || fail "hooks"
 ok "user hook ran as romain, root hook as root"
 pacman -Q lodestar-test-tool >/dev/null && [[ $(lodestar-test-tool) == tool ]] || fail "local package"

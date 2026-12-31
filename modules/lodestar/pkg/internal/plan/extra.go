@@ -20,7 +20,8 @@ import (
 	"github.com/romain-ncls/dotfiles/lodestar/internal/machine"
 )
 
-// json plans the JSON files that get keys merged into them.
+// json plans the JSON files that get keys merged into them. A key a source
+// sets to null is taken out of the file (as in JSON Merge Patch, RFC 7396).
 func (p *Plan) json(in Input) error {
 	for _, t := range in.Config.JSON {
 		path := p.Abs(t.Path)
@@ -53,6 +54,7 @@ func (p *Plan) json(in Input) error {
 		merged := map[string]any{}
 		merge(merged, live)
 		merge(merged, desired)
+		drop(merged, desired)
 		content, err := json.MarshalIndent(merged, "", "  ")
 		if err != nil {
 			return err
@@ -105,7 +107,24 @@ func merge(dst, src map[string]any) {
 	}
 }
 
-// differing lists the dotted paths of want whose value differs in have.
+// drop deletes the keys of dst that want sets to null. The nulls the app
+// itself wrote stay.
+func drop(dst, want map[string]any) {
+	for k, v := range want {
+		if v == nil {
+			delete(dst, k)
+			continue
+		}
+		wm, ok := v.(map[string]any)
+		dm, ok2 := dst[k].(map[string]any)
+		if ok && ok2 {
+			drop(dm, wm)
+		}
+	}
+}
+
+// differing lists the dotted paths of want whose value differs in have; a
+// null of want differs when have has the key.
 func differing(have, want map[string]any, prefix string) []string {
 	var out []string
 	for k, wv := range want {
@@ -118,7 +137,14 @@ func differing(have, want map[string]any, prefix string) []string {
 			out = append(out, differing(hm, wm, path+".")...)
 			continue
 		}
-		if hv, ok := have[k]; !ok || !reflect.DeepEqual(hv, wv) {
+		hv, ok := have[k]
+		if wv == nil {
+			if ok {
+				out = append(out, path+" (removed)")
+			}
+			continue
+		}
+		if !ok || !reflect.DeepEqual(hv, wv) {
 			out = append(out, path)
 		}
 	}

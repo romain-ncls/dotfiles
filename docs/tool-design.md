@@ -209,7 +209,7 @@ shortcuts:
 | KDE keys | `kde: <file>: <group>:` | key deleted, so KDE's default comes back | live value differs; keys changed in System Settings since the last apply |
 | KDE lists | `breeze-exceptions:`, `window-rules:` | entry removed, the rest renumbered | entries added in the GUI |
 | Shortcuts | `shortcuts:` | removed | — |
-| JSON keys | `json:` | left (no default is known) | live value differs |
+| JSON keys | `json:` | left (no default is known; set it to `null` to remove it) | live value differs |
 | Brave's flags and unpacked extensions | `brave:` | removed (lodestar generates the whole `brave-flags.conf`) | — |
 | Hooks | `hooks:` | — | — |
 
@@ -398,6 +398,10 @@ json:
     merge: readest.json           # relative to the module folder
     unless-running: readest       # Readest overwrites the file when it exits
 ```
+
+A key set to `null` in the merged file is removed from the app's (JSON Merge
+Patch, RFC 7396). So a host can take back what a module merges into the same
+file, and a key no longer wanted can be cleaned up.
 
 ### Brave
 

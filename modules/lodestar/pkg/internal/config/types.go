@@ -83,7 +83,8 @@ type Shortcut struct {
 type JSONMerge struct {
 	// The file to change, e.g. ~/.config/app/settings.json.
 	Path string `yaml:"path"`
-	// The JSON file with the chosen keys, relative to the module folder.
+	// The JSON file with the chosen keys, relative to the module folder. A key
+	// set to null is removed from the file.
 	Merge string `yaml:"merge"`
 	// Skip while this process runs (it would overwrite the file on exit).
 	UnlessRunning string `yaml:"unless-running,omitempty"`

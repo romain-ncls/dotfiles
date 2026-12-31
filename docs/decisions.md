@@ -462,6 +462,23 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   hub's repos and jobs (user's answer, hub ask 98; the hook is in
   hub-runner from hub 6c07a0f). The hook is on both hosts; on menadion it
   never fires.
+- **The hub's MCP server only in the hub's repos on wandersail** (31 Dec
+  2026, hub #220, the user's choice in hub #52: "strict"). A work session
+  there must not get the hub's tools, nor its instructions to hand side
+  thoughts over (`drop`). The claude module merges the server into
+  `~/.claude.json` for every project; `hosts/wandersail/claude.json` takes
+  it out again (`null`) and puts it under `projects.<path>.mcpServers`
+  (Claude's local scope) for the repos the hub has there: `~/dotfiles`,
+  `~/git/awpro`, `~/git/fabrial`. **A repo added to the hub for wandersail
+  needs its entry there too**, or its agents start without the hub. Not a
+  `.mcp.json` in the repos: awpro and fabrial are public. Not
+  `deniedMcpServers`: it takes the server out of the hub's repos as well.
+  Checked on 2.1.358 in a sandbox set up as wandersail: `claude -p` and
+  `--bg` sessions get the hub's tools in those repos, their subfolders and
+  their worktrees (the hub's agents work in some), and none in another repo,
+  its worktrees or `~`. The repo must be trusted, or the script that sends
+  the token doesn't run; the hub's runner sees to it. The hub's hooks match
+  the same repos by themselves. menadion, personal only, keeps it everywhere.
 - **Desktop notifications only from sessions in a terminal** (11 Dec 2026,
   hub #125). `hooks/notify.sh` rings when `CLAUDE_CODE_SESSION_ATTENDED`
   is 1, which Claude Code sets in an interactive session only: 0 in a `--bg`

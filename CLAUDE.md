@@ -33,7 +33,7 @@ written in a `host.yaml` or `module.yaml` are relative to its folder.
 | KDE settings | `kde: file: group: key: value` — never whole rc files: KDE rewrites them. Files KDE only reads (themes, profiles) go in `home/`. |
 | Breeze window exceptions, KWin window rules | `breeze-exceptions:`, `window-rules:` (lodestar owns the whole list) |
 | global shortcuts | `shortcuts:` in the module that provides the command |
-| keys of an app's JSON settings (Readest) | `json:` |
+| keys of an app's JSON settings (Readest) | `json:` (`null` removes a key) |
 | Brave's flags, unpacked extensions it loads | `brave: {flags, extensions}` (lodestar writes `~/.config/brave-flags.conf`) |
 | a tool of ours (code + PKGBUILD) | `modules/<tool>/pkg/`; a tool with its own repo: `pkg: {git, ref, path}` |
 | what isn't a file or a key | `hooks:` (a script of the module, `when: changed` or `always`) |

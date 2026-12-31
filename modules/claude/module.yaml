@@ -18,6 +18,8 @@ files:
   ~/.config/chapterhouse/api-key:
     mode: 0600
 
+# On wandersail the hub is in its own repos only: hosts/wandersail/claude.json.
+#
 # MCP servers (user scope) live in ~/.claude.json, which Claude Code rewrites
 # all the time: merge only our keys. No unless-running: a session is nearly
 # always open, and Claude re-reads the file before each write, so the keys

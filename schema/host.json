@@ -13391,7 +13391,7 @@
           },
           "merge": {
             "type": "string",
-            "description": "The JSON file with the chosen keys, relative to the module folder."
+            "description": "The JSON file with the chosen keys, relative to the module folder. A key\nset to null is removed from the file."
           },
           "unless-running": {
             "type": "string",

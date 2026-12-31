@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "hub": null
+  },
+  "projects": {
+    "/home/romain/dotfiles": {
+      "mcpServers": {
+        "hub": {
+          "type": "http",
+          "url": "https://hub.romainncls.dev/mcp",
+          "headersHelper": "sh ~/.claude/hub-mcp-headers.sh"
+        }
+      }
+    },
+    "/home/romain/git/awpro": {
+      "mcpServers": {
+        "hub": {
+          "type": "http",
+          "url": "https://hub.romainncls.dev/mcp",
+          "headersHelper": "sh ~/.claude/hub-mcp-headers.sh"
+        }
+      }
+    },
+    "/home/romain/git/fabrial": {
+      "mcpServers": {
+        "hub": {
+          "type": "http",
+          "url": "https://hub.romainncls.dev/mcp",
+          "headersHelper": "sh ~/.claude/hub-mcp-headers.sh"
+        }
+      }
+    }
+  }
+}
