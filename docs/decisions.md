@@ -476,9 +476,15 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
   Checked on 2.1.358 in a sandbox set up as wandersail: `claude -p` and
   `--bg` sessions get the hub's tools in those repos, their subfolders and
   their worktrees (the hub's agents work in some), and none in another repo,
-  its worktrees or `~`. The repo must be trusted, or the script that sends
-  the token doesn't run; the hub's runner sees to it. The hub's hooks match
-  the same repos by themselves. menadion, personal only, keeps it everywhere.
+  its worktrees or `~`. In a repo Claude doesn't trust yet, a per-project
+  server's token script doesn't run, so the hub fails there (a user-scope
+  one's does run). The three are trusted on the laptop (`--bg` jobs ran in
+  each); after a reinstall, or for a new repo, answer Claude's trust question
+  there once (docs/manual-steps.md). A job of the hub's also does it, a chat
+  doesn't. The first apply still runs the lodestar from before `null` was
+  known, which writes it as is: Claude skips it with a warning, the result is
+  the same, and the next apply takes it out. The hub's hooks match the same
+  repos by themselves. menadion, personal only, keeps it everywhere.
 - **Desktop notifications only from sessions in a terminal** (11 Dec 2026,
   hub #125). `hooks/notify.sh` rings when `CLAUDE_CODE_SESSION_ATTENDED`
   is 1, which Claude Code sets in an interactive session only: 0 in a `--bg`

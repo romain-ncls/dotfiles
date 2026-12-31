@@ -129,7 +129,9 @@ qui (`https://qui.romainncls.dev`), Settings → Instances: this PC at
    `~/.config/new-tab`.
    `~/.ssh` brings back this laptop's own key, already on GitHub: skip
    "SSH key" above, and `lodestar apply` again for `allowed_signers`.
-4. Log out and back in.
+4. Open Claude once in `~/dotfiles`, `~/git/awpro` and `~/git/fabrial` and
+   say yes to its trust question: the hub's tools don't load there before.
+5. Log out and back in.
 
 ### Secure Boot and TPM unlock
 Once, after `lodestar apply` has installed sbctl and enrolled Limine's config
