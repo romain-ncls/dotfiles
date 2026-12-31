@@ -18,6 +18,11 @@
       "type": "http",
       "url": "https://hub.romainncls.dev/mcp",
       "headersHelper": "sh ~/.claude/hub-mcp-headers.sh"
+    },
+    "chapterhouse": {
+      "type": "http",
+      "url": "https://chapterhouse.romainncls.dev/api/mcp",
+      "headersHelper": "sh ~/.claude/chapterhouse-mcp-headers.sh"
     }
   }
 }
