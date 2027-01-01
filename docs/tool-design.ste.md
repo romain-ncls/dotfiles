@@ -309,7 +309,9 @@ lodestar merges the modules of a host with these rules:
 
 - **One command.** `lodestar upgrade` (abbreviation `lds upgrade`) runs
   `yay -Syu` without the local packages. Then it builds again the local
-  packages that must be built again (refer to Section 4.1).
+  packages that must be built again (refer to Section 4.1). yay does not
+  install an AUR update that has a new maintainer or that is less than 3 days
+  old. This check is a hook in the configuration of yay, not in lodestar.
 - **apply does not refresh the sync databases.** `pacman -Sy` without `-u` is
   a partial upgrade. If the databases are older than the mirrors, the mirrors
   do not have some package files. Then the installation fails with error 404

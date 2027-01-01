@@ -257,7 +257,9 @@ shortcuts:
 
 - **One command.** `lodestar upgrade` (`lds upgrade`) runs `yay -Syu` with the
   local packages excluded, then rebuilds the local packages that need it
-  (above).
+  (above). yay itself holds the AUR updates from a new maintainer or less than
+  3 days old: a hook in its own config, not in lodestar, so a `yay -Syu` by
+  hand has it too ([decisions.md](decisions.md), Tooling).
 - **apply never refreshes the sync databases.** `pacman -Sy` without `-u` is a
   partial upgrade. When the databases are older than the mirrors, an install
   fails with a 404 on every mirror; apply then says to run `lodestar upgrade`.

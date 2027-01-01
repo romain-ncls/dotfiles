@@ -30,6 +30,30 @@ installing the home PC on 3 Oct 2026; the original install runbook is the
   pseudo-terminal. `modules/lodestar/test/prompts.sh` checks the two. Not a
   global or longer sudo ticket: other programs of the user, Claude's sessions
   among them, could then use it.
+- **yay holds suspicious AUR updates** (hub #547, 1 Jan 2027). In June 2026
+  more than 1,500 orphaned AUR packages were adopted by new accounts and
+  updated to steal credentials; a second wave came in July
+  ([LWN](https://lwn.net/Articles/1077619/),
+  [again](https://lwn.net/Articles/1086489/)). A hook in
+  `modules/base/home/.config/yay/init.lua` (yay 13 and later) leaves out of
+  `yay -Syu`, so of `lodestar upgrade`, an AUR package whose maintainer isn't
+  the one recorded there, or that changed less than 3 days ago, and says why.
+  The maintainer is the check that matters: LWN reports no hijack without a new
+  one. The 3 days are for a stolen account; brave-bin (security fixes),
+  claude-code (updated every few days) and yay (a new pacman can break it until
+  it's rebuilt) skip them. So a stolen account of one of those three gets
+  through, claude-code's two co-maintainers included: the AUR's answer names
+  who owns a package, not who pushed. A package with no recorded maintainer is
+  held too, trials included, until it's declared and recorded. yay reads the
+  applied copy: after a change, `lds apply` before `lds upgrade`.
+  `combined_upgrade` is off: in one transaction, yay also passes to
+  `--ignore` the repo packages a held update needs newer.
+  Upstream's example hook isn't enough: it warns once, then saves the new
+  maintainer. Not covered: `yay -S <package>`, which is how to update a held
+  package anyway, and first installs (`lodestar apply`, `install`): yay runs the
+  hook for upgrades only. To try a change: yay with `--config`, `--root` and
+  `--dbpath` on a scratch root, and `--aurrpcurl` on a local server that answers
+  like the AUR with other maintainers and dates.
 - **SSH keys per machine.** Nothing to restore on a new machine; a lost machine
   means revoking one key.
 

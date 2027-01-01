@@ -26,6 +26,7 @@ written in a `host.yaml` or `module.yaml` are relative to its folder.
 |---|---|
 | which modules a host uses, its variables, user, install settings | `hosts/<host>/host.yaml` |
 | packages, units, firewall ports, KDE keys, shortcuts, hooks… | `modules/<module>/module.yaml` (or the host file, which wins) |
+| who maintains an AUR package (without it, `lodestar upgrade` never updates the package) | `modules/base/home/.config/yay/init.lua`: a line for each AUR package declared, checked on the AUR first |
 | a file in `/` | `modules/<m>/system/…` (`system/etc/x` is `/etc/x`); mode, check, then: `files:` in the YAML |
 | a file in `$HOME` | `modules/<m>/home/…` (`home/.config/x` is `~/.config/x`) |
 | a template (Go text/template: `.vars`, `.user`, `fact`, `file`, `bitwarden`, `trim`) | the same file with a `.tmpl` suffix |
@@ -54,7 +55,8 @@ changed in System Settings since the last apply: `lodestar kde review --list`.
   lists what is on the machine but not in the repo. Both run without root:
   run them yourself, before and after a change.
 - Exception, trials: the user may install a package ad hoc (`yay -S …`) just
-  to try it. Don't push them through the repo for that. Once they decide,
+  to try it. Don't push them through the repo for that (`lodestar upgrade`
+  then holds it back; `yay -S` updates it). Once they decide,
   declare it (keep) or `lodestar prune` removes it (drop).
 - `lodestar drift` should be clean before committing.
 - Commit messages: `feat:`, `fix:`, `chore:`, `docs:` (with a scope when it
