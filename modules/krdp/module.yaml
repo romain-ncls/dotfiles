@@ -1,5 +1,5 @@
-# Plasma's RDP server (krdp comes with plasma-meta). Logging in with the Linux account is off; RDP users
-# are added in System Settings → Remote Desktop (docs/decisions.md).
+# Plasma's RDP server (krdp comes with plasma-meta). No host uses this module for now: why, and what
+# turning it back on takes, in docs/decisions.md (Remote desktop).
 user-services:
   - app-org.kde.krdpserver.service
 

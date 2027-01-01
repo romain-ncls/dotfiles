@@ -25,7 +25,6 @@ modules:
   - nvidia
   - wake-on-lan
   - blackout # the LG C6 is an OLED: black screen after 5 min idle
-  - krdp
   - sshd
   - lodestar
 

@@ -496,21 +496,30 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
 
 ## Remote desktop (home PC)
 
-- **KRDP (Plasma's RDP server), logging in with the Linux account** (PAM,
-  `SystemUserEnabled`) rather than a separate RDP user, so no password lives in
-  KWallet or the repo. Port 3389; there is no firewall to open. Keys in
-  `modules/krdp/module.yaml`; the certificate (self-signed, per machine) comes
-  from its hook, `krdp-cert.sh`.
-- **Linux-account login turned off again** (11 Oct 2026): `SystemUserEnabled`
-  is back at its default (off) and no longer declared. Any RDP user is
-  added by hand in System Settings → Remote Desktop.
-- **Broken with FreeRDP 3.32 in krdp 6.7.5** (4 Oct 2026): FreeRDP now turns on
-  extended security, so clients that offer NLA get it, and NLA looks for the
-  user in KRDP's own (empty) user list: "Could not find user in SAM database",
-  shown as a wrong password. Fixed upstream in krdp commit 4eb3dff (KDE bug
-  526514), not yet in a release. Until then: in Remmina set *Security protocol
-  negotiation* to **TLS**; the phone's Windows App cannot, so it waits for the
-  fix (or a separate RDP user in System Settings → Remote Desktop).
+- **Off since 1 Jan 2027** (hub #548): no host uses `modules/krdp`, so KRDP
+  (Plasma's RDP server) doesn't start and port 3389 is closed. It had failed at
+  every login since at least 19 Oct ("No users configured for login"): the
+  Linux-account login (`SystemUserEnabled`) was turned off on 11 Oct and no RDP
+  user was added since. The package stays: plasma-meta needs it.
+- **Look again with Plasma 6.9** (23 Feb 2027): KDE plans a server that runs
+  outside any session, so it would answer with nobody logged in, right after
+  the hub wakes the PC. Up to 6.8 it only runs once someone logged in at the PC.
+- **To turn it back on**: first the firewall's IPv6 side (hub #371: the
+  internet reaches the open ports over IPv6); `krdp` in the host's `modules:`;
+  then `SystemUserEnabled: true` under `General` in its `krdpserverrc`, to log in
+  with the Linux account (PAM) rather than a separate RDP user, so no password
+  lives in KWallet or the repo. Delete `~/.local/share/krdpserver/krdp.*` too:
+  that certificate, made by System Settings, expired on 5 Oct 2026, and
+  `krdp-cert.sh` only makes one when there is none.
+- **KDE's fixes since**: the login that FreeRDP 3.32 broke in krdp 6.7.5 (KDE
+  bug 526514) is fixed in 6.8.0, Windows' own client in 6.8.1, the
+  Linux-account login (PAM) after 6.8.4, so in 6.8.5 (5 Jan 2027). Not tried
+  here, and the phone's Windows App neither. Still open: a login screen frozen
+  after a disconnect, seen on 6.8.2 and 6.8.3 (KDE bug 528635).
+- **The switch in System Settings → Remote Desktop enables the service for the
+  user**, in `~/.config/systemd/user`, beside lodestar's link in
+  `/etc/systemd/user`. lodestar only removes its own, so turning the module off
+  also took `systemctl --user disable app-org.kde.krdpserver.service`.
 
 ## SSH server (home PC)
 
