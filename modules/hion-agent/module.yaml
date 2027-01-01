@@ -1,0 +1,22 @@
+# hion-agent: `hion agent`, which makes this PC a screen of hion's like the TV
+# (~/git/hion, its docs/pc.md): Play on lists it in hion's apps, and the films
+# and shows on the server open here in mpv (modules/mpv, its config), driven
+# from the phone. Nothing is kept on this disk.
+#
+# Built from hion's repo like hub-runner, but from its branch `agent`, which
+# moves only when the agent changes: hion's dev moves daily, and a build takes
+# a minute and a half. makepkg brings Rust for it and takes it away again.
+# It reads the hion token that the claude module renders into
+# ~/.config/hion/api-token, and its settings from agent.env here.
+pkg:
+  git: git@github.com:romain-ncls/hion.git
+  ref: agent
+  path: packaging/arch
+
+user-services:
+  - hion-agent.service
+
+hooks:
+  # lodestar rebuilds the package but leaves the running agent: restart it on
+  # the new binary. A film that plays goes on, and the new agent takes it back.
+  - run: systemctl --user try-restart hion-agent.service

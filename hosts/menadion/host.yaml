@@ -20,6 +20,7 @@ modules:
   - git
   - claude
   - hub-runner # runs the hub's jobs here (~/git/hub)
+  - hion-agent # hion plays here in mpv, from the phone (~/git/hion)
   - docker
   - logi-smartshift
   - nvidia
