@@ -12,3 +12,10 @@ shell alias, anything another machine would need — also make that change in
 applies whatever directory the session started in.
 
 If a change was made outside the repo, say so and offer to bring it in.
+
+# `pgrep -f` and `pkill -f` over ssh, or in `sh -c`
+
+They match the shell that runs them, whose command line holds the pattern: a
+"still running?" check is always true, a wait loop never ends, `pkill` kills
+its own shell. Use a saved PID, `pgrep -x name`, or `'[f]oo'` for `foo`, with
+`foo` nowhere else in the command.
