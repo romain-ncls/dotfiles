@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nalthis theme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Nalthis's own palette (modules/nalthis/pkg/palette.go) colors the whole
+   page: these are the picked knobs' colors, and the script at the end
+   redraws them when a knob moves. */
+:root{color-scheme:dark;
+--frame:#12161b;--base:#191d23;--pane:#21262d;--raised:#282e36;--overlay:#323942;--control:#38404b;
+--text:#e7ecf2;--text2:#a9b2be;--text3:#737b86;--accent:#2d78bd;--accentText:#73b6fa;
+--line:color-mix(in srgb,var(--text) 10%,transparent);--hover:color-mix(in srgb,var(--text) 8%,transparent);
+--sel:color-mix(in srgb,var(--accent) 45%,transparent);--glass:color-mix(in srgb,var(--pane) 80%,transparent)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--frame);color:var(--text);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;margin:clamp(44px,6vw,72px) 0 8px}
+h3{font-size:16px;font-weight:700;margin:0 0 2px}
+p{margin:0 0 10px;max-width:68ch}.soft{color:var(--text2)}
+a{color:var(--accentText)}code{font:.92em "Noto Sans Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+svg.i{width:1.45em;height:1.45em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+
+/* the desktop: everything in em, scaled to the page's width */
+.stage{container-type:inline-size;margin-top:28px}
+.desk{font-size:max(1.04cqi,8.6px);position:relative;aspect-ratio:16/9.4;border-radius:12px;overflow:hidden;line-height:1.35;user-select:none;box-shadow:0 0 0 1px var(--line)}
+.desk>.wall{position:absolute;inset:0;width:100%;height:100%}
+.win{position:absolute;left:13%;top:8%;width:62%;height:69%;border-radius:12px;overflow:hidden;background:var(--pane);display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line),0 1.6em 4em #0009}
+.bar{display:flex;align-items:stretch;height:3.5em;background:var(--raised);border-bottom:1px solid var(--line);position:relative}
+.bar .ghost{display:flex;align-items:center;gap:.3em;padding-left:.7em}
+.bar .ghost span{width:2.2em;height:2.2em;border-radius:6px;display:grid;place-items:center;color:var(--text2)}
+.bar .ghost span:hover{background:var(--hover);color:var(--text)}
+.bar b{position:absolute;inset:0;display:grid;place-items:center;font-weight:500;font-size:1.1em;pointer-events:none}
+.tiles{margin-left:auto;display:flex}.tiles span{width:3.4em;display:grid;place-items:center}
+.tiles span:hover{background:var(--hover)}.tiles span:last-child:hover{background:#d9555d;color:#fff}
+.in{flex:1;display:flex}
+.side{width:25%;padding:.8em .6em;color:var(--text)}
+.side small{display:block;color:var(--text3);font-size:.95em;margin:.5em .6em .3em}
+.side div{display:flex;gap:.7em;align-items:center;padding:.42em .6em;border-radius:6px}
+.side div:hover{background:var(--hover)}.side .on,.side .on:hover{background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent)}
+.view{flex:1;background:var(--base);padding:1.4em;display:grid;grid-template-columns:repeat(4,1fr);gap:.6em;align-content:start;border-left:1px solid var(--line)}
+.f{padding:.8em .3em .6em;border-radius:6px;text-align:center}.f svg{width:4.6em;height:3.9em;display:block;margin:0 auto .4em}
+.f.h,.f:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}.f.on{background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent)}
+.pop{position:absolute;right:2.2em;bottom:5.4em;width:23em;border-radius:10px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 0 0 1px var(--line),0 1em 3em #0008;padding:0 0 1em}
+.pop header{padding:.9em 1.1em;border-bottom:1px solid var(--line);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.pop .row{padding:.9em 1.1em 0;display:flex;gap:.8em;align-items:center}.pop .row div{flex:1}
+.sl{height:.42em;border-radius:9px;background:var(--overlay);margin-top:.5em;position:relative}
+.sl::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--accent);border-radius:9px}
+.sl::after{content:"";position:absolute;left:var(--v);top:50%;width:1.2em;height:1.2em;border-radius:50%;background:var(--text);transform:translate(-50%,-50%)}
+.task{position:absolute;inset:auto 0 0 0;height:4.1em;background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:.4em}
+.app{width:3.3em;height:3.3em;border-radius:6px;display:grid;place-items:center;position:relative}.app:hover{background:var(--hover)}
+.app i{width:1.95em;height:1.95em;border-radius:.45em;display:grid;place-items:center;color:#fff}
+.app.on{background:var(--hover)}.app.on::after,.app.run::after{content:"";position:absolute;bottom:.1em;height:.22em;width:1.6em;border-radius:9px;background:var(--text3)}.app.on::after{background:var(--accentText);width:2.2em}
+.tray{position:absolute;right:1.4em;display:flex;gap:1.1em;align-items:center}.tray time{text-align:right;line-height:1.25;font-size:.95em}
+.peek{position:absolute;right:0;top:0;bottom:0;width:.5em;border-left:1px solid var(--line)}
+.cap{font-size:14px;color:var(--text2);margin:10px 0 0;max-width:90ch}
+
+/* the knobs */
+.knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 28px;background:var(--pane);border-radius:12px;padding:22px 24px;margin-top:18px}
+.knobs label{display:flex;justify-content:space-between;font-weight:500;gap:8px}.knobs output{color:var(--accentText);font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:var(--overlay)}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:var(--overlay)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--text);margin-top:-8px;border:5px solid var(--accent)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--text);border:5px solid var(--accent)}
+:focus-visible{outline:2px solid var(--accentText);outline-offset:3px;border-radius:6px}
+.foot{grid-column:1/-1;display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;color:var(--text2);font-size:14px}
+button{font:500 15px "Noto Sans",sans-serif;color:var(--text);background:var(--control);border:0;border-radius:6px;min-height:44px;padding:0 18px;cursor:pointer}
+button:hover{background:var(--overlay)}button:disabled{opacity:.45;cursor:default}
+.ramp{display:grid;grid-template-columns:repeat(11,1fr);margin-top:18px;border-radius:12px;overflow:hidden}
+.ramp div{padding:54px 10px 10px;font-size:13px;line-height:1.3}.ramp span{display:block;font-variant-numeric:tabular-nums;opacity:.8}
+
+/* the picks */
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.pick{background:var(--pane);border-radius:12px;padding:0 0 18px;overflow:hidden}.pick>h3,.pick>p{padding:0 20px;margin-bottom:0}.pick>p{color:var(--text2);font-size:15px;margin-top:4px}
+.pic{height:132px;background:var(--base);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:16px;position:relative;overflow:hidden}
+.corner{background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font-size:13px;color:var(--text2);width:78px;height:78px}
+.state{width:84px;height:44px;border-radius:6px;display:grid;place-items:center;font-size:13px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{padding:13px 0;cursor:pointer;display:flex;gap:6px 20px;justify-content:space-between;flex-wrap:wrap;list-style:none;min-height:44px}
+summary::-webkit-details-marker{display:none}summary b{font-weight:500}summary span{color:var(--text2);font-size:15px}
+summary::after{content:"+";color:var(--text3);font-size:20px;line-height:1;order:3}details[open] summary::after{content:"–"}summary span{margin-left:auto}
+details p{color:var(--text2);padding-bottom:14px;margin:0}
+.shot{width:100%;height:auto;border-radius:12px;display:block;margin-top:18px}
+@media(max-width:900px){.picks{grid-template-columns:repeat(2,1fr)}.knobs{grid-template-columns:repeat(2,1fr)}.ramp{grid-template-columns:repeat(4,1fr)}.ramp div{padding-top:30px}.ramp div:last-child{grid-column:span 2}}
+@media(max-width:600px){.picks{grid-template-columns:1fr}.knobs{grid-template-columns:1fr;gap:6px;padding:18px}summary span{margin-left:0;flex-basis:calc(100% - 40px);order:4}
+.desk{aspect-ratio:4/4.4}.win{left:4%;top:4%;width:92%;height:66%}.side{width:34%}.view{grid-template-columns:repeat(2,1fr);padding:.8em}.pop{width:21em;right:1em}.hide{display:none!important}.task{justify-content:flex-start;padding-left:.6em}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Nalthis</h1>
+<p class="soft">Our dark, rounded theme for Plasma 6.8, as picked in October 2026 and in use on both PCs. This page is painted with the theme's own palette: move a knob and everything follows.</p>
+
+<div class="stage"><div class="desk" id="desk" aria-label="A drawn Plasma desktop in the Nalthis theme: a Dolphin window, the sound popup and the taskbar">
+<svg class="wall" viewBox="0 0 1600 940" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2b55"/><stop offset=".6" stop-color="#8b4f7d"/><stop offset="1" stop-color="#e58f6c"/></linearGradient></defs>
+<rect width="1600" height="940" fill="url(#sky)"/><circle cx="1290" cy="330" r="92" fill="#ffd9a0"/>
+<path d="M0 560C260 420 420 520 640 470S1060 330 1260 450s250 60 340 20v470H0Z" fill="#7a4680"/>
+<path d="M0 680c220-120 420-20 700-70s420-130 620-40 220 40 280 20v350H0Z" fill="#3f3a73"/>
+<path d="M0 800c300-110 520 10 820-50s520-60 780 10v180H0Z" fill="#1d2a50"/></svg>
+<div class="win"><div class="bar"><div class="ghost" id="ghost"></div><b>Home</b><div class="tiles" id="tiles"></div></div>
+<div class="in"><div class="side" id="side"></div><div class="view" id="view"></div></div></div>
+<div class="pop"><header>Sound <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></header><div id="sound"></div></div>
+<div class="task"><div id="apps" style="display:flex;gap:.3em"></div><div class="tray" id="tray"></div><div class="peek"></div></div>
+</div></div>
+<p class="cap">A drawing, in the theme's real colors, corners and opacities. The wallpaper is made up.</p>
+
+<h2>Four knobs make every color</h2>
+<p class="soft">Grey hue, tint, depth and accent hue. They stand where you left them: the picks are 255, 1, 0 and 250.</p>
+<div class="knobs" id="knobs"><div class="foot"><button id="reset" disabled>Back to your picks</button><span>Only a try: nothing here is saved. To change the PCs: System Settings, Colors &amp; Themes, Nalthis Palette, or <code>nalthis tune</code>.</span></div></div>
+<div class="ramp" id="ramp"></div>
+
+<h2>What you picked</h2>
+<div class="picks">
+<div class="pick"><div class="pic" style="gap:0;align-items:stretch;justify-content:stretch"><i style="flex:1;background:var(--frame)"></i><i style="flex:1;background:var(--base)"></i><i style="flex:1;background:var(--pane)"></i><i style="flex:1;background:var(--raised)"></i><i style="flex:1;background:var(--overlay)"></i></div><h3>Nocturne's greys</h3><p>Hue 255 with little tint. Content is the darkest, the window one step up, the title bar and toolbar one more.</p></div>
+<div class="pick"><div class="pic"><i style="width:84px;height:44px;border-radius:6px;background:var(--accent);display:grid;place-items:center;font-style:normal;font-size:14px">Fill</i><span style="color:var(--accentText);font-size:18px;text-decoration:underline">A link</span></div><h3>One blue, in two strengths</h3><p>Hue 250. Deep under light text (boxes, switches, sliders), light for links and accent text.</p></div>
+<div class="pick"><div class="pic"><div class="corner" style="border-radius:12px">12</div><div class="corner" style="border-radius:10px">10</div><div class="corner" style="border-radius:6px">6</div></div><h3>Three corners</h3><p>12 px for windows, 10 for popups, 6 for buttons and fields. Square once maximized or tiled.</p></div>
+<div class="pick"><div class="pic" style="background:linear-gradient(100deg,#8b4f7d,#e58f6c 45%,#3f3a73)"><div style="position:absolute;inset:auto 0 0 0;height:56px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;place-items:center;font-size:14px">80 %</div></div><h3>Glass on Plasma only</h3><p>The taskbar and its popups, blurred behind. Windows stay solid.</p></div>
+<div class="pick"><div class="pic" id="icons"></div><h3>Color for things, lines for commands</h3><p>Tela's square icons for apps, files and folders. Lucide's lines, redrawn at 1.5 px, for menus, toolbars and sidebars.</p></div>
+<div class="pick"><div class="pic" style="gap:10px;flex-wrap:wrap;align-content:center"><div class="state" style="background:var(--hover)">Hover</div><div class="state" style="background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent)">Selected</div><div class="state" style="box-shadow:inset 0 0 0 2px var(--accent)">Focus</div></div><h3>One look for every surface</h3><p>A wash of the text's color on hover, an accent tint when selected, the accent's line for focus and what's active.</p></div>
+<div class="pick"><div class="pic" style="background:var(--raised);align-items:stretch;justify-content:flex-end;gap:0" id="tilepic"></div><h3>Our own title bar</h3><p>Tiles for minimize, maximize and close, close filling the corner, red under the pointer. Merged with the toolbar.</p></div>
+<div class="pick"><div class="pic" id="taskpic"></div><h3>The taskbar, Windows 11's way</h3><p>Apps in the middle, the launcher opening centered, and a thin strip at the far right that shows the desktop.</p></div>
+<div class="pick"><div class="pic"><svg viewBox="0 0 24 24" width="62" height="62" aria-hidden="true"><path d="M5 2v17l4.6-4.3 2.9 6.6 2.9-1.3-2.9-6.4H19Z" fill="#14171b" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg></div><h3>Breeze's cursor</h3><p>KDE's own, kept as it is.</p></div>
+</div>
+
+<h2>What was looked at and turned down</h2>
+<div id="no" style="margin-top:18px"></div>
+
+<h2>For real</h2>
+<p class="soft">wandersail on 29 October 2026, the picture System Settings shows for the theme.</p>
+<img class="shot" src="screenshot.jpg" width="1280" height="720" alt="Screenshot of Plasma in the Nalthis theme: Kate over Dolphin and Konsole, with the taskbar">
+
+<p class="cap" style="margin-top:44px">Rebuilt on 1 January 2027 from the dotfiles: the picks and reasons are in <code>docs/decisions.md</code>, the colors come from <code>modules/nalthis</code>. What the first page showed beyond that isn't in the repo: only the old one has it, as it was, on <a href="https://claude.ai/artifact/RWy7GszZyTmP19Q9hXr9sF">claude.ai</a>.</p>
+</div>
+<script>{
+const $=id=>document.getElementById(id);
+const I={home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+monitor:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+down:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+drive:'<path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',search:'<path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/>',
+min:'<path d="M6 12h12"/>',max:'<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+vol:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>',
+mic:'<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+blue:'<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',wifi:'<path d="M12 20h.01"/><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.9a10 10 0 0 1 14 0"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/>',
+term:'<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const fold='<svg viewBox="0 0 46 39" aria-hidden="true"><path d="M4 2h13l4 5h21a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z" fill="#1f5f9c"/><path d="M1 12h44v22a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3Z" fill="#3b8ad0"/><path d="M1 12h44v1.4H1Z" fill="#7fbaf0"/></svg>';
+const app=(bg,n)=>`<i style="background:${bg}">${ic(n)}</i>`;
+$('ghost').innerHTML=['left','right','search'].map(n=>`<span>${ic(n)}</span>`).join('');
+const tiles=['min','max','x'].map(n=>`<span>${ic(n)}</span>`).join('');
+$('tiles').innerHTML=tiles;
+$('tilepic').innerHTML=`<div class="tiles" style="height:56px;font-size:15px">${tiles}</div>`;
+$('side').innerHTML='<small>Places</small>'+[['home','Home'],['monitor','Desktop'],['file','Documents'],['down','Downloads'],['music','Music'],['image','Pictures'],['trash','Trash']].map(([n,t],i)=>`<div class="${i?'':'on'}">${ic(n)}${t}</div>`).join('')+`<small>Devices</small><div>${ic('drive')}arch</div>`;
+$('view').innerHTML=['Desktop','Documents','dotfiles','Downloads','git','Music','Pictures','Videos'].map((t,i)=>`<div class="f ${i==2?'on':i==5?'h':''}">${fold}${t}</div>`).join('');
+$('sound').innerHTML=[['vol','Headset','62%'],['mic','Microphone','84%'],['music','Spotify','45%']].map(([n,t,v])=>`<div class="row">${ic(n)}<div>${t}<div class="sl" style="--v:${v}"></div></div></div>`).join('');
+$('apps').innerHTML=[['','grid','var(--accent)'],['on','file','#3b8ad0'],['run','search','#e0562f'],['run','term','#4a515c'],['hide','music','#2fa35a']].map(([c,n,b])=>`<div class="app ${c}">${app(b,n)}</div>`).join('');
+$('tray').innerHTML=`<span class="hide">${ic('vol')}</span><span class="hide">${ic('blue')}</span>${ic('wifi')}<time>11:14<br>29/10/2026</time>`;
+$('icons').innerHTML=`<div style="width:74px">${fold}</div>`+['file','search','trash'].map(n=>`<span style="font-size:19px">${ic(n)}</span>`).join('');
+$('taskpic').innerHTML=`<div style="position:absolute;inset:auto 0 0 0;height:60px;background:var(--pane);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px">${[['var(--accent)','grid'],['#3b8ad0','file'],['#e0562f','search'],['#4a515c','term']].map(([b,n])=>`<div class="app">${app(b,n)}</div>`).join('')}<div style="position:absolute;right:0;top:0;bottom:0;width:8px;background:var(--hover);border-left:1px solid var(--line)"></div></div>`;
+
+$('no').innerHTML=[
+['Rounded islands','the first pick; KDE can\'t draw them','Panes as separate rounded cards were the first choice. The style engine of the time only managed square panes with gaps, which read as plain dividers and clipped Dolphin\'s status label. So: calm chrome, each surface one step lighter than what it holds.'],
+['A style of our own in CSS (Union)','Breeze kept showing through','KDE\'s new CSS styles reach only what Breeze exposes: accent borders, Dolphin\'s frames and the places list stayed Breeze\'s. Darkly, untouched, was already closer to the mock-up. Worth another look once Union matures.'],
+['Our own fork of Breeze or Darkly','18,000 lines to follow forever','Darkly stays upstream\'s, with one small patch of ours: a selected item is a 45 % accent tint with a thin ring and hover is 30 %. Before, a selected folder vanished in its own blue and hover was barely visible.'],
+['Pale accent fills','KDE writes light text on them','Kirigami draws marks and text on filled controls in the light text color, whatever the theme says. So fills are deep and only text and links are light.'],
+['KDE\'s 1 px line icons','too thin beside the text','Next to Tela\'s icons and the title text they looked weak. Ours are 1.5 px, like the title bar\'s symbols.'],
+['Aurorae for the title bar','no round bottom corners','KDE\'s ready-made way to theme title bars can\'t tell KWin a corner size, so the bottom corners stayed square, and its shadows can\'t blur. Ours is a small window decoration, modelled on Breeze\'s.'],
+['A complete GTK theme','thousands of lines to follow GTK','GTK apps get a thin layer instead: our colors everywhere, our corners and checks in the older apps. Newer GNOME apps keep their own shapes.'],
+['Closer icons in Dolphin\'s sidebar','needs a patched KDE library','The gap before each icon is fixed inside KDE\'s file library. Rebuilding that at every update wasn\'t worth a few pixels.']
+].map(([a,b,c])=>`<details><summary><b>${a}</b><span>${b}</span></summary><p>${c}</p></details>`).join('');
+
+/* palette.go, ported */
+const L=[.199,.229,.266,.299,.341],R=[.9,1,1.15,1.3,1.5],pick=[255,1,0,250];
+const ok=(l,c,h)=>{h*=Math.PI/180;const a=c*Math.cos(h),b=c*Math.sin(h),p=(l+.3963377774*a+.2158037573*b)**3,q=(l-.1055613458*a-.0638541728*b)**3,r=(l-.0894841775*a-1.291485548*b)**3;
+return '#'+[4.0767416621*p-3.3077115913*q+.2309699292*r,-1.2684380046*p+2.6097574011*q-.3413193965*r,-.0041960863*p-.7034186147*q+1.707614701*r].map(v=>{v=Math.min(1,Math.max(0,v));v=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return Math.round(255*v).toString(16).padStart(2,'0')}).join('')};
+const tokens=(h,t,d,a)=>{const c=.013*t,s=L.map((l,i)=>ok(l+d,c*R[i],h));return{frame:s[0],base:s[1],pane:s[2],raised:s[3],overlay:s[4],control:ok(.37+d,c*1.6,h),text:ok(.94,c*.8,h),text2:ok(.76,c*1.5,h),text3:ok(.58,c*1.5,h),accent:ok(.56,.13,a),accentText:ok(.76,.12,a)}};
+globalThis.tokens=tokens;
+const K=[['hue','Grey hue',0,360,1],['tint','Tint',0,3,.05],['depth','Depth',-.06,.08,.005],['accent','Accent hue',0,360,1]];
+$('knobs').insertAdjacentHTML('afterbegin',K.map(([id,t,a,b,s],i)=>`<div><label for="${id}">${t}<output id="${id}-v"></output></label><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${pick[i]}"></div>`).join(''));
+const names={frame:'Frame',base:'Content',pane:'Window',raised:'Title bar',overlay:'Overlay',control:'Button',text:'Text',text2:'Second text',text3:'Faint text',accent:'Accent fill',accentText:'Accent text'};
+const draw=()=>{const v=K.map(k=>+$(k[0]).value),t=tokens(...v);for(const k in t)document.documentElement.style.setProperty('--'+k,t[k]);
+K.forEach((k,i)=>$(k[0]+'-v').textContent=v[i]);$('reset').disabled=v.every((x,i)=>x===pick[i]);
+$('ramp').innerHTML=Object.keys(t).map(k=>`<div style="background:${t[k]};color:${/^(text|text2|accentText)$/.test(k)?'#0c0f13':'#fff'}">${names[k]}<span>${t[k]}</span></div>`).join('')};
+K.forEach(k=>$(k[0]).oninput=draw);$('reset').onclick=()=>{K.forEach((k,i)=>$(k[0]).value=pick[i]);draw()};draw();
+}</script>
+</body>
+</html>

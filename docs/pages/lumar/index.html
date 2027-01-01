@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>lumar theme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* lumar's colors, as `nalthis tokens 260 1.3 0.03 250` prints them; the
+   script at the end swaps them for those first picked. */
+:root{color-scheme:dark;
+--frame:#191d24;--base:#1f242c;--pane:#272d37;--raised:#2f3541;--overlay:#38404e;
+--text:#e6ecf4;--text2:#a8b2c2;--text3:#727b8a;--accent:#2d78bd;--accentText:#73b6fa;
+--line:color-mix(in srgb,var(--text) 10%,transparent);--hover:color-mix(in srgb,var(--text) 8%,transparent)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--frame);color:var(--text);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;margin:clamp(44px,6vw,72px) 0 8px}
+h3{font-size:16px;margin:0}p{margin:0 0 10px;max-width:68ch}.soft{color:var(--text2)}
+a{color:var(--accentText)}code{font:.9em "Fira Code",ui-monospace,monospace;overflow-wrap:anywhere}
+svg.i{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:2px solid var(--accentText);outline-offset:2px}
+
+.ctl{display:flex;flex-wrap:wrap;gap:12px 14px;margin:24px 0 16px}
+.seg{display:flex;flex-wrap:wrap;background:var(--base);border-radius:12px;padding:4px;max-width:100%}
+.seg button{font:500 15px "Noto Sans",sans-serif;color:var(--text2);background:none;border:0;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--text)}.seg button[aria-pressed=true]{background:var(--overlay);color:var(--text)}
+
+/* the screen: everything in em, scaled to the page's width */
+.stage{container-type:inline-size}
+.scr{--barbg:83%;--read:90%;--barc:var(--base);--popc:var(--base);--popr:20px;--tbg:86%;--tfg:var(--text2);--gap:0px;--r:0px;
+font-size:max(1.04cqi,8.6px);position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:var(--frame);line-height:1.4;box-shadow:0 0 0 1px var(--line);user-select:none}
+.scr.then{--barbg:92%;--read:97%;--barc:var(--frame);--popc:var(--raised);--popr:10px;--tbg:100%;--tfg:var(--text)}
+.scr.float{--gap:8px;--r:10px}
+.scr .wall{position:absolute;inset:0;width:100%;height:100%}.scr.then .wall{display:none}
+.tiles{position:absolute;inset:0 0 3.3em 0;padding:var(--gap);display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);transition:padding .2s,gap .2s}
+.w{border-radius:var(--r);overflow:hidden;transition:border-radius .2s}
+.naut{background:var(--base);display:grid;grid-template-columns:28% 1fr}
+.naut .s{background:var(--pane);padding:.9em .6em}.naut .s b{display:block;padding:.2em .6em .9em;font-size:1.05em}
+.naut .s div{display:flex;gap:.7em;align-items:center;padding:.5em .6em;border-radius:.5em}.naut .s .on{background:var(--hover)}
+.naut .h{display:flex;align-items:center;gap:.8em;padding:.8em 1em;color:var(--text2)}.naut .h span{background:var(--hover);border-radius:.6em;padding:.35em .9em;color:var(--text);flex:1}
+.naut .g{display:grid;grid-template-columns:repeat(3,1fr);gap:1em .4em;padding:.8em 1em;text-align:center}.naut .g svg{width:4.6em;display:block;margin:0 auto .4em}
+.term{background:color-mix(in srgb,var(--base) var(--tbg),transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);color:var(--tfg);font-family:"Fira Code",monospace;padding:1em 1.2em;white-space:pre;line-height:1.5;font-size:.98em}
+.bar{position:absolute;inset:auto var(--gap) var(--gap) var(--gap);height:3.3em;background:color-mix(in srgb,var(--barc) var(--barbg),transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-top:1px solid var(--line);display:flex;align-items:center;gap:1.1em;padding:0 1em;transition:inset .2s;color:var(--text)}
+.float .bar{border:1px solid var(--line);border-radius:12px}.float .tiles{bottom:calc(3.3em + 8px)}
+.desks{display:grid;grid-template-columns:1.9em 1.9em;gap:.25em;margin-right:auto}.desks i{height:1.05em;border-radius:3px;background:var(--overlay)}.desks i:first-child{background:var(--accentText)}
+.glass{background:color-mix(in srgb,var(--popc) var(--read),transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 0 0 1px var(--line),0 1em 3em #0006;border-radius:var(--popr)}
+.ov{position:absolute}.ov[data-k=net],.ov[data-k=sound]{right:calc(1em + var(--gap));bottom:calc(3.9em + var(--gap));width:27em;padding:.9em}
+.hd{display:flex;align-items:center;gap:.9em;padding:.2em .3em .8em}.chip{width:2.5em;height:2.5em;border-radius:50%;background:var(--hover);display:grid;place-items:center;flex:none}.chip.on{background:var(--accentText);color:var(--frame)}
+.hd div:last-child,.rw div:last-child{flex:1}.hd b{font-weight:500;font-size:1.1em}.scr small{display:block;color:var(--text2);font-size:.9em}
+.plate{background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:12px;padding:.35em}.then .plate{background:none;padding:0}
+.rw{display:flex;align-items:center;gap:.8em;padding:.45em .6em;border-radius:8px}.rw:hover{background:var(--hover)}
+.tr{height:.45em;border-radius:9px;background:var(--overlay);margin-top:.45em}.tr i{display:block;height:100%;border-radius:9px;background:var(--accentText)}
+.ov[data-k=note]{right:calc(1em + var(--gap));top:calc(1em + var(--gap));width:25em;padding:1em;display:flex;gap:.9em}
+.ov[data-k=launch]{left:50%;top:20%;transform:translateX(-50%);width:min(44em,92%);padding:1.1em}.scr:not(.then) .ov[data-k=launch]{border-radius:24px}
+.ov[data-k=launch] .q{display:flex;gap:.7em;align-items:center;font-size:1.7em;padding:.1em .3em .5em}
+.ov[data-k=launch] .rw:first-of-type{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.ov[data-k=vol]{left:50%;bottom:calc(5em + var(--gap));transform:translateX(-50%);width:22em;padding:.9em 1.3em;display:flex;gap:1em;align-items:center}.scr:not(.then) .ov[data-k=vol]{border-radius:99px}.ov[data-k=vol] .tr{flex:1;margin:0}
+.ico{width:2.1em;height:2.1em;border-radius:.5em;display:grid;place-items:center;color:#fff;flex:none}
+.cap{font-size:14px;color:var(--text2);margin:10px 0 0;max-width:90ch}
+
+table{border-collapse:collapse;width:100%;margin-top:18px}th{text-align:left;font-weight:500;color:var(--text2);font-size:14px}
+th,td{padding:12px 20px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:500;width:20%}td:nth-child(2),td:nth-child(3){width:40%}
+td:nth-child(3){color:var(--text2)}td:nth-child(3).new{color:var(--text)}td.new::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accentText);margin-right:9px;vertical-align:1px}
+.ramp{display:grid;grid-template-columns:repeat(10,1fr);border-radius:12px;overflow:hidden;margin-top:18px}.ramp div{padding:46px 10px 10px;font-size:13px;line-height:1.3}.ramp span{display:block;opacity:.85}
+.ansi{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:12px}.ansi i{height:38px;border-radius:8px}
+.log{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px}.log li{display:grid;grid-template-columns:130px 1fr;gap:4px 20px}.log time{color:var(--accentText);font-weight:500}.log span{max-width:72ch}
+@media(max-width:700px){.ramp{grid-template-columns:repeat(5,1fr)}.ramp div{padding-top:28px;font-size:13px}.ramp div span{font-size:12px}.log li{grid-template-columns:1fr}
+thead{display:none}tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}td,td:first-child,td:nth-child(2),td:nth-child(3){width:auto;border:0;padding:2px 0}td:nth-child(2)::before{content:"4 Nov: ";color:var(--text3)}td:nth-child(3)::after{content:" (now)";color:var(--text3)}table{border-top:1px solid var(--line)}}
+@media(max-width:600px){.scr{aspect-ratio:4/5.2}.tiles{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.hide{display:none!important}.ramp{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>lumar</h1>
+<p class="soft">The look of wandersail's Hyprland session. Yours from the first page, saved on 4 November 2026, and what it has become since.</p>
+
+<div class="ctl">
+<div class="seg" role="group" aria-label="Which version" data-s="when"><button data-v="then">As picked</button><button data-v="now" aria-pressed="true">Now</button></div>
+<div class="seg" role="group" aria-label="Layout" data-s="lay"><button data-v="flush" aria-pressed="true">Flush</button><button data-v="float">Floating</button></div>
+<div class="seg" role="group" aria-label="What's open" data-s="pop"><button data-v="sound" aria-pressed="true">Sound</button><button data-v="net">Network</button><button data-v="note">Notification</button><button data-v="launch">Launcher</button><button data-v="vol">Volume</button><button data-v="none">Nothing</button></div>
+</div>
+<div class="stage"><div class="scr" id="scr" aria-label="A drawn Hyprland screen in the lumar theme: Nautilus and Ghostty side by side, with the bar below">
+<svg class="wall" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16324a"/><stop offset="1" stop-color="#6fb7a8"/></linearGradient></defs>
+<rect width="1600" height="1000" fill="url(#sky)"/><circle cx="1180" cy="270" r="170" fill="#d9f0dc"/><circle cx="1120" cy="240" r="170" fill="#8fcdb9" opacity=".45"/>
+<path d="M0 560c240-60 420 30 700-10s560-60 900 20v430H0Z" fill="#2f8a6d"/><path d="M0 690c300-80 520 40 820-10s520-50 780 30v290H0Z" fill="#1f6a58"/><path d="M0 840c260-60 560 30 860-10s520-30 740 20v150H0Z" fill="#124438"/></svg>
+<div class="tiles"><div class="w naut"><div class="s" id="ns"></div><div><div class="h" id="nh"></div><div class="g" id="ng"></div></div></div><div class="w term" id="term"></div></div>
+<div class="bar" id="bar"></div>
+<div class="ov glass" data-k="sound" id="sound"></div><div class="ov glass" data-k="net" id="net" hidden></div><div class="ov glass" data-k="note" id="note" hidden></div><div class="ov glass" data-k="launch" id="launch" hidden></div><div class="ov glass" data-k="vol" id="vol" hidden></div>
+</div></div>
+<p class="cap">A drawing, in the theme's real colors, corners and opacities. The wallpaper is made up: the real one is Backdrop's picture, and there was none yet when you picked. Meta+G swaps the two layouts.</p>
+
+<h2>Your picks, then and now</h2>
+<table><thead><tr><th></th><th>Built from your picks, 4 November</th><th>Now</th></tr></thead><tbody id="picks"></tbody></table>
+
+<h2>The colors</h2>
+<p class="soft">Of the version chosen above the screen. The same maths as Nalthis, from lumar's own four knobs: <span id="kn"></span>.</p>
+<div class="ramp" id="ramp"></div>
+<p class="soft" style="margin:22px 0 0">The terminal's sixteen, picked on the page and kept since. The blacks and whites follow the palette.</p>
+<div class="ansi" id="ansi"></div>
+
+<h2>What changed after you picked</h2>
+<ol class="log">
+<li><time>4 November</time><span>The terminal was too dark, so it took the background Konsole had in Plasma. Floating windows got 10 px corners in both layouts. The bar and popups took Plasma's glass, at 80 %.</span></li>
+<li><time>4 November</time><span>“Too dark”, and nearer One Dark's tint: lighter greys with a little more color. lumar then got its own knobs, so Nalthis stayed as it was.</span></li>
+<li><time>16 November</time><span>The terminal became see-through, in the same glass as Brave's new tab, and so did the bar.</span></li>
+<li><time>18 November</time><span>One set of rules for the shell: thinner glass where you glance (the bar, the volume), thicker where you read (popups), and corners that follow each other: 8, 12, 20 and 24 px.</span></li>
+</ol>
+
+<p class="cap" style="margin-top:44px">Rebuilt on 1 January 2027 from the dotfiles. The first column is what was built from your saved picks that morning (commit <code>2afd026</code>), the second <code>modules/lumar</code> and <code>modules/shadesmar</code> today. To try other colors on wandersail: <code>modules/lumar/apply-lumar set depth=0.04</code>. The first page and its saved preset stay as they were on <a href="https://claude.ai/artifact/4qoiTRCu5ectVG2SmLvgnF">claude.ai</a>.</p>
+</div>
+<script>{
+const $=id=>document.getElementById(id);
+const I={home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+down:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+left:'<path d="m15 18-6-6 6-6"/>',search:'<path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/>',
+vol:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>',
+mic:'<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+blue:'<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',wifi:'<path d="M12 20h.01"/><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.9a10 10 0 0 1 14 0"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/>',
+bell:'<path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.500-1.400 6-2.700 7.300"/>',
+clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+bat:'<path d="M22 14v-4"/><rect x="2" y="6" width="16" height="12" rx="2"/><path d="M6 10v4M10 10v4"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+term:'<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const fold='<svg viewBox="0 0 46 39" aria-hidden="true"><path d="M4 2h13l4 5h21a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z" fill="#1f5f9c"/><path d="M1 12h44v22a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3Z" fill="#3b8ad0"/><path d="M1 12h44v1.400H1Z" fill="#7fbaf0"/></svg>';
+const row=(n,t,s,on)=>`<div class="rw"><div class="chip ${on?'on':''}">${ic(n)}</div><div>${t}${s?`<small>${s}</small>`:''}</div></div>`;
+const lvl=(n,t,v)=>`<div class="rw"><div class="chip ${n=='vol'?'on':''}">${ic(n)}</div><div>${t}<div class="tr"><i style="width:${v}%"></i></div></div></div>`;
+const head=(n,t,s)=>`<div class="hd"><div class="chip on">${ic(n)}</div><div><b>${t}</b><small>${s}</small></div></div>`;
+$('ns').innerHTML='<b>Files</b>'+[['home','Home'],['file','Documents'],['down','Downloads'],['music','Music'],['image','Pictures'],['trash','Trash']].map(([n,t],i)=>`<div class="${i?'':'on'}">${ic(n)}${t}</div>`).join('');
+$('nh').innerHTML=ic('left')+'<span>Home</span>'+ic('search');
+$('ng').innerHTML=['Desktop','Documents','dotfiles','Downloads','git','Music','Pictures','Videos'].map((t,i)=>`<div class="${i>5?'hide':''}">${fold}${t}</div>`).join('');
+$('bar').innerHTML='<div class="desks"><i></i><i></i><i></i><i></i></div>'+['clip','bell','wifi','blue','vol','bat'].map((n,i)=>`<span class="${i<2?'hide':''}">${ic(n)}</span>`).join('')+'<span>10:25</span>';
+$('sound').innerHTML=head('vol','Sound','Headset, 62 %')+`<div class="plate">${lvl('vol','Headset',62)}${lvl('mic','Microphone',84)}${lvl('music','Spotify',45)}</div>`;
+$('net').innerHTML=head('wifi','Network','Connected to Home')+`<div class="plate">${row('wifi','Home','Connected',1)}${row('wifi','Guest','Secured')}${row('lock','VPN','Off')}</div>`;
+$('note').innerHTML=`<div class="chip on">${ic('bell')}</div><div><b style="font-weight:500">Updates are ready</b><small>12 packages, run lodestar upgrade</small></div>`;
+$('launch').innerHTML=`<div class="q">${ic('search')}gho</div><div>${[['term','#4a515c','Ghostty','Terminal'],['image','#a0569c','GIMP','Image editor'],['file','#3b8ad0','Files','File manager']].map(([n,b,t,s])=>`<div class="rw"><div class="ico" style="background:${b}">${ic(n)}</div><div>${t}<small>${s}</small></div></div>`).join('')}</div>`;
+$('vol').innerHTML=ic('vol')+'<div class="tr"><i style="width:62%"></i></div><span>62 %</span>';
+
+const T={then:{frame:'#12161b',base:'#191d23',pane:'#21262d',raised:'#282e36',overlay:'#323942',text:'#e7ecf2',text2:'#a9b2be',text3:'#737b86',accent:'#2d78bd',accentText:'#73b6fa'},
+now:{frame:'#191d24',base:'#1f242c',pane:'#272d37',raised:'#2f3541',overlay:'#38404e',text:'#e6ecf4',text2:'#a8b2c2',text3:'#727b8a',accent:'#2d78bd',accentText:'#73b6fa'}};
+globalThis.T=T;
+const names={frame:'Frame',base:'Content',pane:'Window',raised:'Raised',overlay:'Overlay',text:'Text',text2:'Second text',text3:'Faint text',accent:'Accent fill',accentText:'Accent text'};
+const kn={then:'hue 255, tint 1, depth 0, accent 250 (Nalthis\'s own)',now:'hue 260, tint 1.3, depth 0.03, accent 250'};
+const A=t=>[t.overlay,'#f07f77','#67bb6b','#eebc4a','#65a7fa','#cb86db','#48b7bd',t.text2,t.text3,'#fd9c94','#78d47c','#fed16f','#8bbeff','#e599f6','#52d0d6',t.text];
+$('picks').innerHTML=[
+['Colors','Nalthis\'s, exactly (255, 1, 0, 250)','Lighter greys with more blue (260, 1.3, 0.03, 250)',1],
+['Windows','No gaps, no borders, square','The same; floating windows keep 10 px corners',0],
+['Other layout','On Meta+G: gaps, 10 px corners, the bar floating too','The same',0],
+['Bar','Docked and see-through, 92 % of the darkest grey','Docked and see-through, 83 % of the content\'s grey',1],
+['Popups','Almost solid (97 %), 10 px corners','See-through (90 %), 20 px corners',1],
+['Terminal','Ghostty in Fira Code, no title bar, solid','The same font and colors, see-through (86 %)',1],
+['Text','Noto Sans','The same',0]
+].map(([a,b,c,n])=>`<tr><td>${a}</td><td>${b}</td><td class="${n?'new':''}">${c}</td></tr>`).join('');
+
+const S={when:'now',lay:'flush',pop:'sound'};
+const draw=()=>{const t=T[S.when],a=A(t);for(const k in t)document.documentElement.style.setProperty('--'+k,t[k]);
+$('scr').className='scr '+(S.when=='then'?'then ':'')+(S.lay=='float'?'float':'');
+document.querySelectorAll('.ov').forEach(o=>o.hidden=o.dataset.k!=S.pop);
+document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',S[b.parentNode.dataset.s]==b.dataset.v));
+const c=(n,s)=>`<span style="color:${a[n]}">${s}</span>`;
+$('term').innerHTML=`${c(4,'~/dotfiles')} ${c(5,'main')}
+${c(2,'❯')} git status
+On branch main
+Changes to be committed:
+  ${c(2,'new file:   modules/lumar/palette.json')}
+Changes not staged for commit:
+  ${c(1,'modified:   docs/hyprland.md')}
+
+${c(4,'~/dotfiles')} ${c(5,'main')}
+${c(2,'❯')} lodestar plan
+${c(6,'lumar')}
+  ${c(2,'+')} ~/.config/ghostty/themes/lumar
+  ${c(3,'~')} ~/.config/ghostty/config.ghostty
+${c(8,'2 changes, nothing to remove')}
+
+${c(4,'~/dotfiles')} ${c(5,'main')}
+${c(2,'❯')} <span style="background:${t.accentText}"> </span>`;
+$('kn').textContent=kn[S.when];
+$('ramp').innerHTML=Object.keys(t).map(k=>`<div style="background:${t[k]};color:${/^(text|text2|accentText)$/.test(k)?'#0c0f13':'#fff'}">${names[k]}<span>${t[k]}</span></div>`).join('');
+$('ansi').innerHTML=a.map(x=>`<i style="background:${x}" title="${x}"></i>`).join('')};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S[b.parentNode.dataset.s]=b.dataset.v;draw()});draw();
+}</script>
+</body>
+</html>

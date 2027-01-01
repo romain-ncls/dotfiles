@@ -728,9 +728,9 @@ left for hours wears an OLED unevenly, so the desktop keeps little on screen.
 ## Nalthis theme (in progress)
 
 Our dark, rounded theme for Plasma 6.8, in `modules/nalthis/`, used by
-both hosts (with the `panel` module's taskbar). Design page with the
-research and choices so far:
-https://claude.ai/artifact/RWy7GszZyTmP19Q9hXr9sF (private).
+both hosts (with the `panel` module's taskbar). As a page, with the picks and
+the knobs to try: https://hub.romainncls.dev/art/hamxpnnpe4kalikhxhfa/
+(source and the first design page: `docs/pages/`).
 
 - **Choices so far** (Oct 2026): Nocturne greys (hue 255, low tint), blue accent
   (hue 250), radii 12 window / 10 popup / 6 controls, glass only on Plasma's

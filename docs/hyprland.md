@@ -412,10 +412,11 @@ its own shell id and state folder. Fine, but link the same path everywhere.
    replace the KDE ones then. GTK's files are shared by both sessions (and
    Nalthis writes them for Plasma): each session points them at its own
    theme when it starts (the two are never open at once).
-   Picked on 2026-11-04 on the lumar page (claude.ai/artifact/4qoiTRCu5ectVG2SmLvgnF,
-   the picks in its store): Nalthis's colors at first, then lighter and
-   nearer One Dark's tint. lumar is its own theme, so it has its own knobs
-   (`modules/lumar/palette.json`: hue 260, tint 1.3, depth 0.03, accent
+   Picked on 2026-11-04 on a page with a mock-up (now
+   https://hub.romainncls.dev/art/5363ugqrpws2bcvdboua/, the picks beside
+   today's look; source: `docs/pages/`): Nalthis's colors at first, then
+   lighter and nearer One Dark's tint. lumar is its own theme, so it has
+   its own knobs (`modules/lumar/palette.json`: hue 260, tint 1.3, depth 0.03, accent
    250; Nalthis keeps 255, 1, 0, 250), turned into colors with Nalthis's
    maths (`nalthis tokens`). apply-lumar writes them for shadesmar (read
    live), Hyprland and Ghostty, and writes the files both sessions read,
